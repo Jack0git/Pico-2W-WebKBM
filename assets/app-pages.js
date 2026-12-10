@@ -198,49 +198,82 @@ function initializeTouchpad() {
 
   let lastX = 0;
   let lastY = 0;
-  let accX = 0;
-  let accY = 0;
+  let movedDistance = 0;
+  let activePointerId = null;
+  let moveFrame = null;
+  let pendingX = 0;
+  let pendingY = 0;
 
-  pad.addEventListener('touchstart', event => {
-    if (event.touches.length > 0) {
-      lastX = event.touches[0].clientX;
-      lastY = event.touches[0].clientY;
-    }
-  }, false);
+  pad.addEventListener('pointerdown', event => {
+    if (activePointerId !== null) return;
+    activePointerId = event.pointerId;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    movedDistance = 0;
+    pad.setPointerCapture(event.pointerId);
+  });
 
-  pad.addEventListener('touchmove', event => {
+  pad.addEventListener('pointermove', event => {
+    if (event.pointerId !== activePointerId) return;
     event.preventDefault();
-    if (event.touches.length > 0) {
-      const currentX = event.touches[0].clientX;
-      const currentY = event.touches[0].clientY;
-      accX += Math.round((currentX - lastX) * 1.6);
-      accY += Math.round((currentY - lastY) * 1.6);
-      lastX = currentX;
-      lastY = currentY;
-      flushMouseMove();
-    }
-  }, false);
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    movedDistance += Math.abs(dx) + Math.abs(dy);
+    pendingX += Math.round(dx * 1.6);
+    pendingY += Math.round(dy * 1.6);
 
-  function flushMouseMove() {
-    if (accX === 0 && accY === 0) return;
-    ensureMouseWs();
-    if (mouseWs && mouseWs.readyState === WebSocket.OPEN) {
-      const dx = Math.max(-127, Math.min(127, accX));
-      const dy = Math.max(-127, Math.min(127, accY));
-      accX -= dx;
-      accY -= dy;
-      try {
-        mouseWs.send(`M,${dx},${dy}`);
-      } catch (error) {
-        console.error('Failed to send touchpad move:', error);
+    if (!moveFrame) {
+      moveFrame = requestAnimationFrame(() => {
+        moveFrame = null;
+        ensureMouseWs();
+        while (pendingX !== 0 || pendingY !== 0) {
+          const sendX = Math.max(-127, Math.min(127, pendingX));
+          const sendY = Math.max(-127, Math.min(127, pendingY));
+          pendingX -= sendX;
+          pendingY -= sendY;
+          if (sendX !== 0 || sendY !== 0) sendMouseCommand(`M,${sendX},${sendY}`);
+        }
+      });
+    }
+  });
+
+  function finishPointer(event) {
+    if (event.pointerId !== activePointerId) return;
+    if (movedDistance < 8 && event.type !== 'pointercancel') {
+      sendMouseCommand('C,1');
+    }
+    activePointerId = null;
+  }
+
+  pad.addEventListener('pointerup', finishPointer);
+  pad.addEventListener('pointercancel', finishPointer);
+  pad.addEventListener('contextmenu', event => event.preventDefault());
+
+  const pressedButtons = new Set();
+  pageContent.querySelectorAll('[data-mouse-button]').forEach(button => {
+    const buttonCode = button.dataset.mouseButton;
+
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      if (!pressedButtons.has(event.pointerId)) {
+        pressedButtons.add(event.pointerId);
+        button.classList.add('pressed');
+        sendMouseCommand(`P,${buttonCode}`);
       }
-      if (accX !== 0 || accY !== 0) flushMouseMove();
-    }
-  }
+    });
 
-  const leftBtn = pageContent.querySelector('#left-btn');
-  if (leftBtn) {
-    leftBtn.addEventListener('mousedown', () => sendMouseCommand(leftBtn.dataset.mousePress));
-    leftBtn.addEventListener('mouseup', () => sendMouseCommand(leftBtn.dataset.mouseRelease));
-  }
+    const release = event => {
+      if (!pressedButtons.has(event.pointerId)) return;
+      pressedButtons.delete(event.pointerId);
+      button.classList.remove('pressed');
+      sendMouseCommand(`R,${buttonCode}`);
+    };
+
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+  });
 }

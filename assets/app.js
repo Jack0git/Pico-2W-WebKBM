@@ -65,7 +65,7 @@ function sendMouseCommand(command) {
       console.error('Failed to send mouse command:', error);
     }
   } else {
-    console.warn('Mouse WebSocket is not ready:', command);
+    post('/mouse', command);
   }
 }
 
@@ -135,6 +135,9 @@ async function loadPage(pageId) {
   if (!page) return;
 
   const loadId = ++pageLoadId;
+  if (activePage === 'touchpad') {
+    post('/release_all');
+  }
   if (activePage === 'keyboard84') {
     if (typeof activePointers !== 'undefined') activePointers.clear();
     post('/release_all');

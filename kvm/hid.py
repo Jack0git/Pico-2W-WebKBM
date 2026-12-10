@@ -19,6 +19,9 @@ class HIDController:
 
     def release_all(self):
         self.keyboard.release_all()
+        for button in tuple(self.mouse_pressed):
+            self.mouse.release(button)
+        self.mouse_pressed.clear()
 
     def send_key(self, key):
         if key in KEYCODE_MAP:
