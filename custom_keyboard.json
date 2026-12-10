@@ -1,0 +1,21 @@
+{
+  "columns": 4,
+  "buttons": [
+    { "label": "Copy", "type": "key", "value": "CTRL_C" },
+    { "label": "Paste", "type": "key", "value": "CTRL_V" },
+    { "label": "Undo", "type": "key", "value": "CTRL_Z" },
+    { "label": "Select all", "type": "key", "value": "CTRL_A" },
+    { "label": "Save", "type": "key", "value": "CTRL_S" },
+    { "label": "Switch app", "type": "key", "value": "ALT_TAB" },
+    { "label": "Close window", "type": "key", "value": "ALT_F4" },
+    { "label": "Terminal", "type": "key", "value": "CTRL_ALT_T" },
+    { "label": "Desktop", "type": "key", "value": "WIN_D" },
+    { "label": "Lock PC", "type": "key", "value": "WIN_L" },
+    { "label": "Screenshot", "type": "key", "value": "PRTSCR" },
+    { "label": "Enter", "type": "key", "value": "ENTER" },
+    { "label": "Smile", "type": "text", "value": ":)" },
+    { "label": "Laugh", "type": "text", "value": ":D" },
+    { "label": "Wink", "type": "text", "value": ";)" },
+    { "label": "Sad", "type": "text", "value": ":(" }
+  ]
+}

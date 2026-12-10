@@ -1,0 +1,9 @@
+__pycache__/
+*/__pycache__/
+sd/
+System Volume Information/
+.fseventsd/
+.metadata*
+.Trash*
+boot_out.txt
+wifi_config.txt

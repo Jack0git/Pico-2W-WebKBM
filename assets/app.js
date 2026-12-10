@@ -1,0 +1,286 @@
+let pages = [];
+let activePage = null;
+let pageLoadId = 0;
+let panelVisibility = {};
+let customKeyboardDraft = null;
+let customKeyActions = null;
+let mouseWs = null;
+let mouseWsConnecting = false;
+
+const pageContent = document.getElementById('page-content');
+const tabBar = document.getElementById('tab-bar');
+
+const fallbackPages = [
+  { id: 'keyboard84', label: '84鍵注音', toggleable: true },
+  { id: 'numpad', label: 'Numpad', toggleable: true },
+  { id: 'touchpad', label: '觸控滑鼠', toggleable: true },
+  { id: 'text', label: '文字框', toggleable: true },
+  { id: 'custom_keyboard', label: '自訂鍵盤', toggleable: true },
+  { id: 'media', label: '追劇遙控', toggleable: true },
+  { id: 'presentation', label: '簡報遙控', toggleable: true },
+  { id: 'qwerty', label: '簡易英文', toggleable: true },
+  { id: 'dj', label: 'DJ 混音', toggleable: true },
+  { id: 'macro', label: 'Macro', toggleable: true },
+  { id: 'shortcuts', label: '快捷/F鍵', toggleable: true },
+  { id: 'wifi', label: 'Wi-Fi 設定', toggleable: true },
+  { id: 'panel_settings', label: 'Panel 開關', toggleable: false },
+];
+
+const post = (url, body = '') => fetch(url, { method: 'POST', body }).catch(error => {
+  console.error(`Request to ${url} failed`, error);
+});
+
+function ensureMouseWs() {
+  if (mouseWs && mouseWs.readyState === WebSocket.OPEN) return;
+  if (mouseWsConnecting) return;
+
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  mouseWsConnecting = true;
+  try {
+    mouseWs = new WebSocket(`${protocol}//${window.location.host}/ws/mouse`);
+    mouseWs.onopen = () => {
+      mouseWsConnecting = false;
+    };
+    mouseWs.onerror = error => {
+      mouseWsConnecting = false;
+      console.error('Mouse WebSocket error:', error);
+    };
+    mouseWs.onclose = () => {
+      mouseWsConnecting = false;
+      mouseWs = null;
+    };
+  } catch (error) {
+    mouseWsConnecting = false;
+    mouseWs = null;
+    console.error('Failed to create Mouse WebSocket:', error);
+  }
+}
+
+function sendMouseCommand(command) {
+  ensureMouseWs();
+  if (mouseWs && mouseWs.readyState === WebSocket.OPEN) {
+    try {
+      mouseWs.send(command);
+    } catch (error) {
+      console.error('Failed to send mouse command:', error);
+    }
+  } else {
+    console.warn('Mouse WebSocket is not ready:', command);
+  }
+}
+
+window.addEventListener('load', ensureMouseWs);
+
+function createDefaultPanelVisibility() {
+  return pages.reduce((result, page) => {
+    if (page.toggleable !== false) result[page.id] = true;
+    return result;
+  }, {});
+}
+
+function loadPanelVisibility() {
+  const defaults = createDefaultPanelVisibility();
+  try {
+    const saved = JSON.parse(localStorage.getItem('kvm-panel-visibility') || '{}');
+    panelVisibility = { ...defaults, ...saved };
+  } catch (error) {
+    console.warn('Unable to read panel visibility:', error);
+    panelVisibility = defaults;
+  }
+}
+
+function savePanelVisibility() {
+  try {
+    localStorage.setItem('kvm-panel-visibility', JSON.stringify(panelVisibility));
+  } catch (error) {
+    console.warn('Unable to save panel visibility:', error);
+  }
+}
+
+function setPanelVisibility(pageId, visible) {
+  panelVisibility[pageId] = visible;
+  savePanelVisibility();
+  renderTabs();
+
+  if (!visible && activePage === pageId) {
+    const [nextPage] = visiblePages();
+    if (nextPage) loadPage(nextPage.id);
+  }
+}
+
+function resetPanelVisibility() {
+  panelVisibility = createDefaultPanelVisibility();
+  savePanelVisibility();
+  renderTabs();
+}
+
+function visiblePages() {
+  return pages.filter(page => page.toggleable === false || panelVisibility[page.id] !== false);
+}
+
+function renderTabs() {
+  tabBar.textContent = '';
+  visiblePages().forEach(page => {
+    const button = document.createElement('button');
+    button.className = `tab${page.id === activePage ? ' active' : ''}`;
+    button.type = 'button';
+    button.dataset.page = page.id;
+    button.textContent = page.label;
+    tabBar.appendChild(button);
+  });
+}
+
+async function loadPage(pageId) {
+  const page = pages.find(item => item.id === pageId);
+  if (!page) return;
+
+  const loadId = ++pageLoadId;
+  if (activePage === 'keyboard84') {
+    if (typeof activePointers !== 'undefined') activePointers.clear();
+    post('/release_all');
+  }
+
+  try {
+    const response = await fetch(`/pages/${page.id}.html`);
+    if (!response.ok) throw new Error(`Page request failed: ${response.status}`);
+    const markup = await response.text();
+    if (loadId !== pageLoadId) return;
+
+    pageContent.innerHTML = markup;
+    activePage = page.id;
+    renderTabs();
+    initializePage(page.id);
+  } catch (error) {
+    if (loadId !== pageLoadId) return;
+    console.error(`Unable to load page "${page.id}"`, error);
+    pageContent.textContent = '頁面載入失敗，請重新整理後再試。';
+  }
+}
+
+tabBar.addEventListener('click', event => {
+  const button = event.target.closest('.tab');
+  if (button) loadPage(button.dataset.page);
+});
+
+pageContent.addEventListener('click', event => {
+  const mouseButton = event.target.closest('[data-mouse]');
+  if (mouseButton && pageContent.contains(mouseButton)) {
+    sendMouseCommand(mouseButton.dataset.mouse);
+    return;
+  }
+
+  const target = event.target.closest('[data-key], [data-char], [data-macro]');
+  if (target && pageContent.contains(target)) {
+    if (target.dataset.key) post('/key', target.dataset.key);
+    else if (target.dataset.char) post('/type', target.dataset.char);
+    else if (target.dataset.macro) post('/type', target.dataset.macro);
+  }
+}, true);
+
+function initializePage(pageId) {
+  if (pageId === 'keyboard84') initializeKeyboard84();
+  if (pageId === 'presentation') initializePresentation();
+  if (pageId === 'text') initializeTextBox();
+  if (pageId === 'qwerty') initializeQwerty();
+  if (pageId === 'touchpad') initializeTouchpad();
+  if (pageId === 'wifi') {
+    initializeWifiSettings();
+  }
+  if (pageId === 'custom_keyboard') {
+    initializeCustomKeyboard();
+  }
+  if (pageId === 'panel_settings') initializePanelSettings();
+}
+
+const PIN_CODE = '1234';
+let currentPin = '';
+
+function updatePinUI() {
+  const pinDisplay = document.getElementById('pin-display');
+  pinDisplay.textContent = '*'.repeat(currentPin.length).padEnd(4, '-');
+}
+
+function verifyPin() {
+  const lockScreen = document.getElementById('lock-screen');
+  if (currentPin === PIN_CODE) {
+    lockScreen.style.display = 'none';
+    currentPin = '';
+    updatePinUI();
+  } else {
+    const pinDisplay = document.getElementById('pin-display');
+    pinDisplay.style.color = '#f38ba8';
+    setTimeout(() => {
+      pinDisplay.style.color = '#89b4fa';
+      currentPin = '';
+      updatePinUI();
+    }, 400);
+  }
+}
+
+function handlePinInput(value) {
+  if (value === 'CLR') {
+    currentPin = '';
+  } else if (value === 'OK') {
+    verifyPin();
+    return;
+  } else if (currentPin.length < 4) {
+    currentPin += value;
+    if (currentPin.length === 4) {
+      updatePinUI();
+      setTimeout(verifyPin, 120);
+      return;
+    }
+  }
+  updatePinUI();
+}
+
+const pinPad = document.getElementById('pin-pad');
+['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'OK'].forEach(label => {
+  const button = document.createElement('button');
+  button.className = 'pin-btn';
+  button.textContent = label === 'CLR' ? '清除' : (label === 'OK' ? '確認' : label);
+  button.addEventListener('click', () => handlePinInput(label));
+  pinPad.appendChild(button);
+});
+
+document.getElementById('lock-btn').addEventListener('click', () => {
+  currentPin = '';
+  updatePinUI();
+  document.getElementById('lock-screen').style.display = 'flex';
+});
+
+let jiggleTimer = null;
+let jiggleDir = 1;
+const jiggleButton = document.getElementById('jiggle-btn');
+jiggleButton.addEventListener('click', () => {
+  if (jiggleTimer) {
+    clearInterval(jiggleTimer);
+    jiggleTimer = null;
+    jiggleButton.classList.remove('on');
+    jiggleButton.textContent = '☕ 防休眠: 關';
+  } else {
+    jiggleButton.classList.add('on');
+    jiggleButton.textContent = '☕ 防休眠: 開';
+    jiggleTimer = setInterval(() => {
+      post('/mouse', `M,${jiggleDir},0`);
+      jiggleDir *= -1;
+    }, 45000);
+  }
+});
+
+async function initializeApp() {
+  try {
+    const response = await fetch('/pages-config');
+    if (!response.ok) throw new Error(`pages-config request failed: ${response.status}`);
+    pages = await response.json();
+  } catch (error) {
+    console.error('Unable to load pages config, using fallback', error);
+    pages = fallbackPages;
+  }
+  loadPanelVisibility();
+  renderTabs();
+  const [initialPage] = visiblePages();
+  if (initialPage) loadPage(initialPage.id);
+}
+
+initializeApp();

@@ -1,0 +1,27 @@
+<div class="page-content custom-keyboard-page">
+  <h2>自訂鍵盤</h2>
+  <p>可編輯按鍵標籤、動作、順序與每列欄數，也可新增文字巨集。編輯後下載 JSON，再自行放入 Pico 2 W 的 CIRCUITPY 磁碟。</p>
+  <div class="custom-key-mode" role="group" aria-label="鍵盤模式">
+    <button class="pill-btn active" type="button" data-custom-mode="operate" aria-pressed="true">操作模式</button>
+    <button class="pill-btn" type="button" data-custom-mode="edit" aria-pressed="false">編輯模式</button>
+  </div>
+  <div id="custom-key-editor" hidden>
+    <div class="custom-key-toolbar">
+      <label>
+        每列欄數
+        <input id="custom-key-columns" type="number" min="1" max="8" value="4">
+      </label>
+      <button class="pill-btn" id="reload-custom-keyboard" type="button">重新載入</button>
+    </div>
+    <p class="custom-key-help">每列由左至右為按鍵文字、動作類型、HID 代碼或巨集內容。HID 代碼可選用提示，例如 ENTER、CTRL_C、VOL_UP。</p>
+    <div id="custom-key-list"></div>
+    <datalist id="custom-key-options"></datalist>
+    <div class="row">
+      <button class="key" id="add-custom-key" type="button">新增按鍵</button>
+      <button class="key primary" id="download-custom-keyboard" type="button">下載設定檔</button>
+    </div>
+  </div>
+  <p id="custom-key-status" role="status" aria-live="polite"></p>
+  <h3 id="custom-key-preview-title">操作鍵盤</h3>
+  <div class="custom-key-preview" id="custom-key-preview"></div>
+</div>

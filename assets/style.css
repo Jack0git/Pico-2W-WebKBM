@@ -1,0 +1,159 @@
+* { box-sizing: border-box; font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif; user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+    body { margin: 0; padding: 8px; background: #11111b; color: #cdd6f4; }
+
+    /* PIN 碼鎖定畫面 */
+    #lock-screen {
+      position: fixed; inset: 0; background: #11111b; z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .pin-dots { font-size: 32px; letter-spacing: 12px; margin: 16px 0 24px; height: 40px; color: #89b4fa; }
+    .pin-grid { display: grid; grid-template-columns: repeat(3, 76px); gap: 12px; }
+    .pin-btn { height: 64px; border-radius: 50%; border: 1px solid #45475a; background: #1e1e2e; color: #fff; font-size: 22px; font-weight: bold; }
+    .pin-btn:active { background: #89b4fa; color: #11111b; }
+
+    /* 頂部狀態列 */
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .brand { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: bold; color: #89b4fa; }
+    .mode-badge {
+      display: inline-flex; align-items: center; min-height: 22px; padding: 3px 8px;
+      border: 1px solid #45475a; border-radius: 12px; background: #1e1e2e;
+      color: #a6adc8; font-size: 11px; white-space: nowrap;
+    }
+    .mode-badge.usb { background: #a6e3a1; color: #11111b; border-color: #a6e3a1; }
+    .mode-badge.remote { background: #89b4fa; color: #11111b; border-color: #89b4fa; }
+    .top-actions { display: flex; gap: 6px; }
+    .pill-btn { padding: 5px 10px; border-radius: 20px; border: 1px solid #45475a; background: #1e1e2e; color: #a6adc8; font-size: 12px; font-weight: bold; }
+    .pill-btn.on { background: #a6e3a1; color: #11111b; border-color: #a6e3a1; }
+
+    /* 分頁導覽列 */
+    .tabs { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; padding: 8px 12px; background: #1e1e2e; border: 1px solid #313244; color: #cdd6f4; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .tab.active { background: #89b4fa; color: #11111b; border-color: #89b4fa; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    textarea { width: 100%; height: 90px; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #45475a; background: #181825; color: #fff; user-select: text; -webkit-user-select: text; }
+    .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    button.key { flex: 1; min-width: 45px; padding: 14px 4px; font-size: 14px; background: #313244; color: #fff; border: 1px solid #45475a; border-radius: 8px; }
+    button.key:active { background: #585b70; transform: scale(0.97); }
+    button.primary { background: #a6e3a1; color: #11111b; font-weight: bold; }
+    button.danger { background: #f38ba8; color: #11111b; font-weight: bold; }
+    button.warn { background: #fab387; color: #11111b; font-weight: bold; }
+    button.shift-on { background: #f9e2af; color: #11111b; font-weight: bold; }
+
+    /* === 75% 84-Key 注音雙色多點觸控鍵盤 === */
+    .kb-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .kb-hint { font-size: 11px; color: #a6adc8; }
+    .kb-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .kb84 { min-width: 660px; background: #181825; padding: 6px; border-radius: 10px; border: 1px solid #313244; touch-action: none; }
+    .kb84-row { display: flex; gap: 3px; margin-bottom: 3px; }
+    .kb84-row:last-child { margin-bottom: 0; }
+    .kcap {
+      position: relative; height: 42px; background: #313244; border: 1px solid #45475a; border-radius: 5px;
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 3px 5px;
+      touch-action: none; cursor: pointer;
+    }
+    .kcap.mod { background: #262738; color: #bac2de; }
+    .kcap.esc { background: #e64553; color: #fff; border-color: #f38ba8; }
+    .kcap.pressed { background: #89b4fa !important; color: #11111b !important; transform: scale(0.95); border-color: #b4befe; }
+    .kcap.pressed .zh, .kcap.pressed .sub { color: #11111b !important; }
+    .k-top { display: flex; justify-content: space-between; align-items: baseline; width: 100%; line-height: 1; }
+    .en { font-size: 12px; font-weight: bold; }
+    .sub { font-size: 9px; color: #a6adc8; }
+    .zh { font-size: 13px; font-weight: bold; color: #f9e2af; align-self: flex-end; line-height: 1; }
+    .k-center { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 11px; font-weight: bold; text-align: center; }
+
+    /* 大按鈕盲操樣式 */
+    .huge-btn { width: 100%; padding: 34px 10px; font-size: 22px; font-weight: bold; border-radius: 14px; border: none; margin-top: 8px; }
+    .huge-btn:active { opacity: 0.8; transform: scale(0.98); }
+    .timer-box { background: #181825; border: 1px solid #313244; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .timer-val { font-size: 26px; font-weight: bold; font-variant-numeric: tabular-nums; color: #f9e2af; }
+
+    /* Numpad 硬體數字鍵區 */
+    .numpad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .num-key { padding: 20px 0; font-size: 20px; font-weight: bold; background: #313244; border: 1px solid #45475a; border-radius: 10px; color: #fff; }
+    .num-key:active { background: #89b4fa; color: #11111b; }
+
+    /* 簡易 QWERTY */
+    .kb-row { display: flex; gap: 3px; margin-bottom: 5px; justify-content: center; }
+    .kb-key { flex: 1; padding: 14px 0; text-align: center; background: #313244; border: 1px solid #45475a; border-radius: 5px; font-size: 15px; font-weight: bold; color: #fff; }
+    .kb-key:active { background: #89b4fa; color: #11111b; }
+
+    /* DJ 混音台 */
+    .dj-decks { display: flex; gap: 8px; margin-bottom: 10px; }
+    .deck { flex: 1; background: #181825; border: 1px solid #313244; border-radius: 10px; padding: 8px; }
+    .deck-title { text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
+    .deck-a .deck-title { color: #89b4fa; }
+    .deck-b .deck-title { color: #f38ba8; }
+    .dj-btn { width: 100%; padding: 14px 0; margin-bottom: 6px; border-radius: 8px; border: none; font-weight: bold; font-size: 14px; color: #11111b; }
+    .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .pad { padding: 18px 0; border-radius: 8px; border: none; font-weight: bold; font-size: 15px; color: #11111b; }
+
+    /* Macro 巨集 */
+    .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .macro-btn { padding: 16px 6px; background: #1e1e2e; border: 1px solid #45475a; border-radius: 10px; color: #cdd6f4; text-align: center; }
+    .macro-title { font-size: 13px; font-weight: bold; color: #89b4fa; display: block; margin-bottom: 3px; }
+    .macro-sub { font-size: 11px; color: #a6adc8; }
+
+    /* 觸控滑鼠 */
+    #touchpad { width: 100%; height: 420px; background: #181825; border: 2px dashed #45475a; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c7086; touch-action: none; }
+    .grid-f { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+
+    .wifi-settings { max-width: 520px; margin: 0 auto; }
+    .wifi-settings h2 { font-size: 18px; color: #89b4fa; }
+    .wifi-settings p { color: #a6adc8; font-size: 13px; line-height: 1.5; }
+    .wifi-field { display: block; margin: 16px 0; font-size: 14px; font-weight: bold; }
+    .wifi-field input {
+      display: block; width: 100%; margin-top: 6px; padding: 12px;
+      border: 1px solid #45475a; border-radius: 8px; background: #181825;
+      color: #fff; font-size: 16px; user-select: text; -webkit-user-select: text;
+    }
+    #wifi-status { min-height: 1.5em; }
+
+    .custom-keyboard-page { max-width: 760px; margin: 0 auto; }
+    .custom-keyboard-page h2, .custom-keyboard-page h3 { color: #89b4fa; }
+    .custom-keyboard-page p { color: #a6adc8; font-size: 13px; line-height: 1.5; }
+    .custom-key-mode { display: flex; gap: 8px; margin: 14px 0; }
+    .custom-key-mode .pill-btn { flex: 1; padding: 10px; }
+    .custom-key-mode .pill-btn.active { background: #89b4fa; color: #11111b; border-color: #89b4fa; }
+    .custom-key-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 8px; }
+    .custom-key-toolbar label { font-size: 13px; font-weight: bold; }
+    .custom-key-toolbar input, .custom-key-row input, .custom-key-row select {
+      min-width: 0; padding: 9px; border: 1px solid #45475a; border-radius: 7px;
+      background: #181825; color: #fff; font-size: 14px; user-select: text; -webkit-user-select: text;
+    }
+    .custom-key-toolbar input { display: block; width: 84px; margin-top: 5px; }
+    .custom-key-help { margin: 10px 0; }
+    .custom-key-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(105px, 0.8fr);
+      gap: 6px; padding: 8px; margin: 6px 0; background: #181825; border-radius: 8px;
+    }
+    .custom-key-row input:nth-of-type(2), .custom-key-controls { grid-column: 1 / -1; }
+    .custom-key-controls { display: flex; gap: 6px; }
+    .custom-key-controls .pill-btn { flex: 1; }
+    .custom-key-controls button:disabled { opacity: 0.4; }
+    .custom-key-preview {
+      display: grid; gap: 6px; padding: 10px; background: #181825;
+      border: 1px solid #313244; border-radius: 10px;
+    }
+    .custom-key {
+      min-width: 0; min-height: 48px; padding: 8px 4px; overflow-wrap: anywhere;
+      background: #313244; color: #fff; border: 1px solid #45475a; border-radius: 8px;
+    }
+    .custom-key:active { background: #89b4fa; color: #11111b; }
+
+    /* 功能面板設定 */
+    .panel-settings-page { display: block; max-width: 520px; margin: 0 auto; }
+    .panel-settings-page h2 { color: #89b4fa; }
+    #panel-setting-list { display: grid; gap: 8px; margin: 14px 0; }
+    .panel-setting-item {
+      display: flex; align-items: center; gap: 10px; padding: 12px;
+      background: #181825; border: 1px solid #313244; border-radius: 8px;
+    }
+    .panel-setting-item input {
+      width: 20px; height: 20px; margin: 0;
+      accent-color: #89b4fa;
+    }
+    #panel-setting-status { min-height: 1.5em; color: #a6adc8; }

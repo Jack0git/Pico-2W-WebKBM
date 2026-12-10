@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PICO2W Ultimate KVM</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app-pages.js" defer></script>
+  <script src="/assets/app-custom-keyboard.js" defer></script>
+  <script src="/assets/app-settings-pages.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div id="lock-screen">
+    <div style="font-size: 18px; font-weight: bold;">輸入解鎖 PIN 碼</div>
+    <div class="pin-dots" id="pin-display">----</div>
+    <div class="pin-grid" id="pin-pad"></div>
+  </div>
+  <div class="topbar">
+    <div class="brand">
+      PICO2W KVM
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="jiggle-btn">☕ 防休眠: 關</button>
+      <button class="pill-btn" id="lock-btn">🔒 上鎖</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tab-bar" aria-label="功能頁面"></nav>
+  <main id="page-content" aria-live="polite"></main>
+</body>
+</html>

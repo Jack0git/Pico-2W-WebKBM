@@ -1,0 +1,16 @@
+<div class="page-content wifi-settings">
+  <h2>Wi-Fi 熱點設定</h2>
+  <p>下載 wifi_config.txt，並自行放入 Pico 2 W 的 CIRCUITPY 磁碟。放入設定檔後，重新啟動開發板才會套用設定。</p>
+  <form id="wifi-form">
+    <label class="wifi-field">
+      SSID
+      <input id="wifi-ssid" name="ssid" type="text" maxlength="32" autocomplete="off" required>
+    </label>
+    <label class="wifi-field">
+      密碼（8–63 個可列印 ASCII 字元）
+      <input id="wifi-password" name="password" type="password" minlength="8" maxlength="63" autocomplete="new-password" required>
+    </label>
+    <button class="key primary" type="submit">下載設定檔</button>
+  </form>
+  <p id="wifi-status" role="status" aria-live="polite"></p>
+</div>
