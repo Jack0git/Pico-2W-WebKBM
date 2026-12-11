@@ -1,14 +1,54 @@
 # PICO2W KVM
 
-以 CircuitPython 開發的網頁遙控器。Pico W／Pico 2 W 會建立 Wi-Fi 熱點，並透過 USB HID 向電腦送出鍵盤與滑鼠操作。
+以 CircuitPython 開發的網頁遙控器。Pico W／Pico 2 W 建立 Wi-Fi 熱點，提供瀏覽器介面，透過 USB HID 向電腦送出鍵盤、滑鼠和媒體控制指令。
+
+## 主要功能
+
+- 使用者可透過手機、平板或電腦瀏覽器連線，不需要安裝額外 App。
+- 鍵盤、文字、滑鼠與媒體操作優先透過 WebSocket 傳輸。
+- HTTP POST 保留為連線初期或 WebSocket 不可用時的 fallback。
+- 介面採兩層導覽：
+  - 第一層選擇功能群組：鍵盤、輸入、應用、系統。
+  - 第二層選擇群組內的 Panel。
+- 支援 Panel 顯示／隱藏，可透過「Panel 開關」單獨管理每個 Panel。
+- 支援網頁全螢幕鎖定；全螢幕時可拖移圓形退出按鈕。
+- 支援觸控板移動、點擊、拖曳、雙指捲動與左右中鍵按住。
+- 支援上下、左右滾動；四個方向可長按連續觸發。
+- 支援 84鍵注音鍵盤多點按壓與釋放全部按鍵。
+- 支援平板鍵盤與觸控板並用。
+
+## Panel 分組
+
+### 鍵盤
+
+- 84鍵注音
+- Numpad
+- 文字框
+- 自訂鍵盤
+- 快捷／F鍵
+
+### 輸入
+
+- 觸控滑鼠
+- 平板鍵盤
+
+### 應用
+
+- 追劇遙控
+- 簡報遙控
+
+### 系統
+
+- Wi-Fi 設定
+- Panel 開關
 
 ## 專案檔案
 
 ```text
 code.py                 CircuitPython 啟動程式與主迴圈
 kvm/                    Wi-Fi 設定、HID 控制、按鍵映射與 HTTP 路由
-assets/                 共用網頁樣式與依功能拆分的 JavaScript
-pages/                  個別功能頁面（含 Panel 開關頁面）
+assets/                 共用網頁樣式、共用控制程式與各 Panel JavaScript
+pages/                  個別功能 Panel 的 HTML
 lib/                    CircuitPython 相依套件
 sd/                     可選的 SD 卡資料夾
 settings.toml           CircuitPython 設定檔；目前可為空
@@ -16,6 +56,21 @@ boot_out.txt            開機診斷紀錄
 wifi_config.txt         Wi-Fi 憑證；請勿分享
 custom_keyboard.json    已安裝的自訂鍵盤配置
 index.html              網頁應用程式外框
+```
+
+主要 JavaScript：
+
+```text
+assets/app.js                  Panel 導覽、WebSocket、全螢幕、頁面切換
+assets/app-pages.js            已移除；Panel 邏輯已拆分
+assets/keyboard84-panel.js     84鍵注音 Panel
+assets/touchpad-panel.js       觸控板與多指手勢
+assets/tablet-panel.js         平板鍵盤與觸控板
+assets/presentation-panel.js   簡報計時與控制
+assets/text-panel.js          文字輸入 Panel
+assets/app-custom-keyboard.js 自訂鍵盤
+assets/app-settings-pages.js  Panel 開關與 Wi-Fi 設定
+assets/style.css              共用版面與 RWD 樣式
 ```
 
 ## 安裝至開發板
@@ -47,7 +102,28 @@ index.html              網頁應用程式外框
 - 雙指上下滑動捲動。
 - 雙指輕點等同滑鼠右鍵。
 - 左鍵、中鍵與右鍵可按住進行拖曳，放開後立即釋放。
-- 滾輪按鈕可向上或向下捲動。
+- 上下滾動與左右滾動按鈕可長按連續觸發，放開後停止。
+- 追劇、簡報與平板 Panel 都可使用相同觸控板控制。
+
+## 全螢幕模式
+
+頂部工具列有「全螢幕鎖」按鈕：
+
+- 開啟時進入瀏覽器全螢幕。
+- 瀏覽器不支援原生全螢幕時使用畫面覆蓋式備援模式。
+- 全螢幕時畫面右上角會顯示可拖移的圓形「×」退出按鈕。
+- 圓形按鈕可拖到其他位置，位置會記錄在瀏覽器。
+
+84鍵與平板 Panel 仍保留各自的全螢幕按鈕，可直接全螢幕顯示該 Panel。
+
+## Panel 導覽與顯示設定
+
+頁面上方分成兩排：
+
+1. 第一排選擇功能群組。
+2. 第二排選擇目前群組中的 Panel。
+
+切換群組時會自動開啟該群組第一個可見 Panel。「Panel 開關」可以隱藏不需要的 Panel；隱藏目前 Panel 時會自動切換到另一個可見 Panel。
 
 ## Wi-Fi 設定
 
@@ -75,27 +151,3 @@ SSID
 
 JSON 的 `columns` 欄位設定每列欄數，範圍為 1 到 8；`buttons` 是按鍵清單。按鍵類型可設為 HID 動作（`"type": "key"`）或文字巨集（`"type": "text"`）。HID 動作的 `value` 必須使用 `kvm/keymaps.py` 中定義的代碼。
 
-## 備份專案
-
-可將程式碼、相依套件與已安裝的鍵盤配置打包成 ZIP。請排除 `wifi_config.txt`，以及 `System Volume Information`、`LOST.DIR`、`.Trashes` 等作業系統資料夾。
-
-以下 PowerShell 指令會將備份存到目前使用者的桌面：
-
-```powershell
-$backup = "$env:USERPROFILE\Desktop\PICO2W-KVM-$(Get-Date -Format 'yyyyMMdd-HHmm').zip"
-Compress-Archive -Path @(
-  'E:\README.md',
-  'E:\boot.py',
-  'E:\boot_out.txt',
-  'E:\code.py',
-  'E:\settings.toml',
-  'E:\kvm',
-  'E:\assets',
-  'E:\pages',
-  'E:\lib',
-  'E:\index.html',
-  'E:\custom_keyboard.json',
-  'E:\sd'
-) -DestinationPath $backup -Force
-Write-Output "備份完成：$backup"
-```

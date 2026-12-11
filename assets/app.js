@@ -1,6 +1,7 @@
 let pages = [];
 let activePage = null;
 let pageLoadId = 0;
+let activeGroup = null;
 let panelVisibility = {};
 let customKeyboardDraft = null;
 let customKeyActions = null;
@@ -185,28 +186,41 @@ function renderTabs() {
     if (!groupedPages.has(group)) groupedPages.set(group, []);
     groupedPages.get(group).push(page);
   });
+
+  if (!activeGroup || !groupedPages.has(activeGroup)) {
+    activeGroup = groupedPages.keys().next().value || null;
+  }
+
+  const groupRow = document.createElement('div');
+  groupRow.className = 'panel-group-row';
   groupedPages.forEach((groupPages, groupName) => {
-    const groupElement = document.createElement('div');
-    groupElement.className = 'tab-group';
-    const label = document.createElement('span');
-    label.className = 'tab-group-label';
-    label.textContent = groupName;
-    groupElement.appendChild(label);
-    groupPages.forEach(page => {
+    const groupButton = document.createElement('button');
+    groupButton.className = `panel-group-tab${groupName === activeGroup ? ' active' : ''}`;
+    groupButton.type = 'button';
+    groupButton.dataset.group = groupName;
+    groupButton.textContent = groupName;
+    groupRow.appendChild(groupButton);
+  });
+  tabBar.appendChild(groupRow);
+
+  const subtabRow = document.createElement('div');
+  subtabRow.className = 'panel-subtab-row';
+  const activeGroupPages = groupedPages.get(activeGroup) || [];
+  activeGroupPages.forEach(page => {
       const button = document.createElement('button');
       button.className = `tab${page.id === activePage ? ' active' : ''}`;
       button.type = 'button';
       button.dataset.page = page.id;
       button.textContent = page.label;
-      groupElement.appendChild(button);
-    });
-    tabBar.appendChild(groupElement);
+      subtabRow.appendChild(button);
   });
+  tabBar.appendChild(subtabRow);
 }
 
 async function loadPage(pageId) {
   const page = pages.find(item => item.id === pageId);
   if (!page) return;
+  activeGroup = page.group || activeGroup;
 
   const loadId = ++pageLoadId;
   if (activePage === 'keyboard84') {
@@ -249,6 +263,20 @@ async function loadPage(pageId) {
 }
 
 tabBar.addEventListener('click', event => {
+  const groupButton = event.target.closest('.panel-group-tab');
+  if (groupButton) {
+    activeGroup = groupButton.dataset.group;
+    const firstPage = visiblePages().find(page =>
+      (page.group || '其他') === activeGroup
+    );
+    if (firstPage) {
+      loadPage(firstPage.id);
+    } else {
+      renderTabs();
+    }
+    return;
+  }
+
   const button = event.target.closest('.tab');
   if (button) loadPage(button.dataset.page);
 });
