@@ -124,6 +124,12 @@
       margin-top: 4px;
       font-size: 11px;
     }
+    .compact-touchpad-page .embedded-touchpad {
+      margin-top: 10px;
+    }
+    .compact-touchpad-page #touchpad {
+      height: clamp(220px, 34vh, 320px);
+    }
 
     .wifi-settings { max-width: 520px; margin: 0 auto; }
     .wifi-settings h2 { font-size: 18px; color: #89b4fa; }

@@ -207,7 +207,7 @@ async function loadPage(pageId) {
       document.exitFullscreen().catch(() => {});
     }
   }
-  if (activePage === 'touchpad' || activePage === 'tablet') {
+  if (activePage === 'touchpad' || activePage === 'tablet' || activePage === 'media' || activePage === 'presentation') {
     post('/release_all');
   }
   if (activePage === 'keyboard84' || activePage === 'tablet') {
@@ -255,6 +255,8 @@ pageContent.addEventListener('click', event => {
 function initializePage(pageId) {
   if (pageId === 'keyboard84') initializeKeyboard84();
   if (pageId === 'presentation') initializePresentation();
+  if (pageId === 'presentation') initializeTouchpad();
+  if (pageId === 'media') initializeTouchpad();
   if (pageId === 'text') initializeTextBox();
   if (pageId === 'touchpad') initializeTouchpad();
   if (pageId === 'tablet') initializeTablet();
