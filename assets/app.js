@@ -14,17 +14,17 @@ const pageContent = document.getElementById('page-content');
 const tabBar = document.getElementById('tab-bar');
 
 const fallbackPages = [
-  { id: 'keyboard84', label: '84鍵注音', toggleable: true },
-  { id: 'numpad', label: 'Numpad', toggleable: true },
-  { id: 'touchpad', label: '觸控滑鼠', toggleable: true },
-  { id: 'tablet', label: '平板鍵盤', toggleable: true },
-  { id: 'text', label: '文字框', toggleable: true },
-  { id: 'custom_keyboard', label: '自訂鍵盤', toggleable: true },
-  { id: 'media', label: '追劇遙控', toggleable: true },
-  { id: 'presentation', label: '簡報遙控', toggleable: true },
-  { id: 'shortcuts', label: '快捷/F鍵', toggleable: true },
-  { id: 'wifi', label: 'Wi-Fi 設定', toggleable: true },
-  { id: 'panel_settings', label: 'Panel 開關', toggleable: false },
+  { id: 'keyboard84', label: '84鍵注音', group: '鍵盤', toggleable: true },
+  { id: 'numpad', label: 'Numpad', group: '鍵盤', toggleable: true },
+  { id: 'text', label: '文字框', group: '鍵盤', toggleable: true },
+  { id: 'custom_keyboard', label: '自訂鍵盤', group: '鍵盤', toggleable: true },
+  { id: 'shortcuts', label: '快捷/F鍵', group: '鍵盤', toggleable: true },
+  { id: 'touchpad', label: '觸控滑鼠', group: '輸入', toggleable: true },
+  { id: 'tablet', label: '平板鍵盤', group: '輸入', toggleable: true },
+  { id: 'media', label: '追劇遙控', group: '應用', toggleable: true },
+  { id: 'presentation', label: '簡報遙控', group: '應用', toggleable: true },
+  { id: 'wifi', label: 'Wi-Fi 設定', group: '系統', toggleable: true },
+  { id: 'panel_settings', label: 'Panel 開關', group: '系統', toggleable: false },
 ];
 
 function ensureKeyboardWs() {
@@ -179,13 +179,28 @@ function visiblePages() {
 
 function renderTabs() {
   tabBar.textContent = '';
+  const groupedPages = new Map();
   visiblePages().forEach(page => {
-    const button = document.createElement('button');
-    button.className = `tab${page.id === activePage ? ' active' : ''}`;
-    button.type = 'button';
-    button.dataset.page = page.id;
-    button.textContent = page.label;
-    tabBar.appendChild(button);
+    const group = page.group || '其他';
+    if (!groupedPages.has(group)) groupedPages.set(group, []);
+    groupedPages.get(group).push(page);
+  });
+  groupedPages.forEach((groupPages, groupName) => {
+    const groupElement = document.createElement('div');
+    groupElement.className = 'tab-group';
+    const label = document.createElement('span');
+    label.className = 'tab-group-label';
+    label.textContent = groupName;
+    groupElement.appendChild(label);
+    groupPages.forEach(page => {
+      const button = document.createElement('button');
+      button.className = `tab${page.id === activePage ? ' active' : ''}`;
+      button.type = 'button';
+      button.dataset.page = page.id;
+      button.textContent = page.label;
+      groupElement.appendChild(button);
+    });
+    tabBar.appendChild(groupElement);
   });
 }
 

@@ -78,9 +78,33 @@
     }
 
     /* 分頁導覽列 */
-    .tabs { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab { flex: 0 0 auto; padding: 8px 12px; background: #1e1e2e; border: 1px solid #313244; color: #cdd6f4; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .panel-group-row,
+    .panel-subtab-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .panel-group-tab {
+      flex: 0 0 auto;
+      min-width: 72px;
+      padding: 7px 10px;
+      border: 1px solid #45475a;
+      border-radius: 8px;
+      background: #1e1e2e;
+      color: #a6adc8;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .panel-group-tab.active {
+      background: #a6e3a1;
+      color: #11111b;
+      border-color: #a6e3a1;
+    }
+    .tab { flex: 0 0 auto; padding: 7px 10px; background: #1e1e2e; border: 1px solid #313244; color: #cdd6f4; border-radius: 8px; font-size: 12px; font-weight: bold; }
     .tab.active { background: #89b4fa; color: #11111b; border-color: #89b4fa; }
 
     .panel { display: none; }
@@ -244,6 +268,11 @@
       accent-color: #89b4fa;
     }
     #panel-setting-status { min-height: 1.5em; color: #a6adc8; }
+    .panel-setting-group {
+      margin: 14px 0 6px;
+      color: #89b4fa;
+      font-size: 14px;
+    }
 
     .page-content { width: 100%; }
     .touchpad-page,

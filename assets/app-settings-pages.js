@@ -6,7 +6,18 @@ function initializePanelSettings() {
 
   function renderPanelSettings() {
     list.textContent = '';
+    const groupedPages = new Map();
     configurablePages.forEach(page => {
+      const group = page.group || '其他';
+      if (!groupedPages.has(group)) groupedPages.set(group, []);
+      groupedPages.get(group).push(page);
+    });
+    groupedPages.forEach((groupPages, groupName) => {
+      const heading = document.createElement('h3');
+      heading.className = 'panel-setting-group';
+      heading.textContent = groupName;
+      list.appendChild(heading);
+      groupPages.forEach(page => {
       const item = document.createElement('label');
       item.className = 'panel-setting-item';
       const checkbox = document.createElement('input');
@@ -22,6 +33,7 @@ function initializePanelSettings() {
       item.appendChild(checkbox);
       item.appendChild(text);
       list.appendChild(item);
+      });
     });
   }
 
