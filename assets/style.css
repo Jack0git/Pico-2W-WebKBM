@@ -183,6 +183,15 @@
     #panel-setting-status { min-height: 1.5em; color: #a6adc8; }
 
     .page-content { width: 100%; }
+    .touchpad-page,
+    .tablet-page,
+    .keyboard84-page,
+    .touchpad-page button,
+    .tablet-page button,
+    .keyboard84-page button {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     .tablet-layout {
       display: grid;
