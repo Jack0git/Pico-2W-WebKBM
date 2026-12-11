@@ -16,6 +16,7 @@ const fallbackPages = [
   { id: 'keyboard84', label: '84鍵注音', toggleable: true },
   { id: 'numpad', label: 'Numpad', toggleable: true },
   { id: 'touchpad', label: '觸控滑鼠', toggleable: true },
+  { id: 'tablet', label: '平板鍵盤', toggleable: true },
   { id: 'text', label: '文字框', toggleable: true },
   { id: 'custom_keyboard', label: '自訂鍵盤', toggleable: true },
   { id: 'media', label: '追劇遙控', toggleable: true },
@@ -192,10 +193,24 @@ async function loadPage(pageId) {
   if (!page) return;
 
   const loadId = ++pageLoadId;
-  if (activePage === 'touchpad') {
+  if (activePage === 'keyboard84') {
+    const keyboardPage = pageContent.querySelector('.keyboard84-page');
+    if (keyboardPage) keyboardPage.classList.remove('fullscreen-fallback');
+    if (document.fullscreenElement && document.fullscreenElement.closest('.keyboard84-page')) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  if (activePage === 'tablet') {
+    const tabletPage = pageContent.querySelector('.tablet-page');
+    if (tabletPage) tabletPage.classList.remove('fullscreen-fallback');
+    if (document.fullscreenElement && document.fullscreenElement.closest('.tablet-page')) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+  if (activePage === 'touchpad' || activePage === 'tablet') {
     post('/release_all');
   }
-  if (activePage === 'keyboard84') {
+  if (activePage === 'keyboard84' || activePage === 'tablet') {
     if (typeof activePointers !== 'undefined') activePointers.clear();
     post('/release_all');
   }
@@ -242,6 +257,7 @@ function initializePage(pageId) {
   if (pageId === 'presentation') initializePresentation();
   if (pageId === 'text') initializeTextBox();
   if (pageId === 'touchpad') initializeTouchpad();
+  if (pageId === 'tablet') initializeTablet();
   if (pageId === 'wifi') {
     initializeWifiSettings();
   }

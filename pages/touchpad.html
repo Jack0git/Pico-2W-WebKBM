@@ -1,12 +1,20 @@
-<div class="page-content">
-    <div id="touchpad">單指移動／點擊；點兩下後按住拖曳；雙指捲動／右鍵</div>
-    <div class="row">
-      <button class="key mouse-button" data-mouse-button="1">左鍵</button>
-      <button class="key mouse-button" data-mouse-button="4">中鍵</button>
-      <button class="key mouse-button" data-mouse-button="2">右鍵</button>
+<div class="page-content touchpad-page">
+  <div class="touchpad-layout">
+    <div class="touchpad-main">
+      <div id="touchpad">單指移動／點擊；點兩下後按住拖曳；雙指捲動／右鍵</div>
+      <div class="row touchpad-buttons">
+        <button class="key mouse-button" data-mouse-button="1">左鍵</button>
+        <button class="key mouse-button" data-mouse-button="4">中鍵</button>
+        <button class="key mouse-button" data-mouse-button="2">右鍵</button>
+      </div>
+      <div class="touchpad-horizontal">
+        <button class="key" data-mouse="H,2">← 左滾動</button>
+        <button class="key" data-mouse="H,-2">右滾動 →</button>
+      </div>
     </div>
-    <div class="row">
-      <button class="key" data-mouse="W,2">滾輪 ▲</button>
-      <button class="key" data-mouse="W,-2">滾輪 ▼</button>
+    <div class="touchpad-vertical" aria-label="上下滾動">
+      <button class="key" data-mouse="W,2">▲<span>上</span></button>
+      <button class="key" data-mouse="W,-2">▼<span>下</span></button>
     </div>
   </div>
+</div>

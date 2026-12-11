@@ -21,6 +21,7 @@ PAGE_FILES = (
     "media",
     "text",
     "touchpad",
+    "tablet",
     "shortcuts",
     "wifi",
     "custom_keyboard",

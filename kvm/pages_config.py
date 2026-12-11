@@ -5,6 +5,7 @@ PAGES = [
     {'id': 'keyboard84', 'label': '84鍵注音', 'toggleable': True},
     {'id': 'numpad', 'label': 'Numpad', 'toggleable': True},
     {'id': 'touchpad', 'label': '觸控滑鼠', 'toggleable': True},
+    {'id': 'tablet', 'label': '平板鍵盤', 'toggleable': True},
     {'id': 'text', 'label': '文字框', 'toggleable': True},
     {'id': 'custom_keyboard', 'label': '自訂鍵盤', 'toggleable': True},
     {'id': 'media', 'label': '追劇遙控', 'toggleable': True},

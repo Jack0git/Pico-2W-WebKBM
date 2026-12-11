@@ -1,0 +1,36 @@
+<div class="page-content tablet-page">
+  <div class="tablet-layout">
+    <section class="tablet-keyboard-section" aria-label="84鍵鍵盤">
+      <div class="kb-toolbar">
+        <span class="kb-hint">84鍵鍵盤（支援多指同時按壓）</span>
+        <div class="tablet-toolbar-actions">
+          <button class="pill-btn" type="button" id="tablet-fullscreen-btn">全螢幕</button>
+          <button class="pill-btn" style="background:#f38ba8; color:#11111b; border:none;" id="release-all-btn">釋放全部按鍵</button>
+        </div>
+      </div>
+      <div class="kb-wrap">
+        <div class="kb84" id="kb84-board"></div>
+      </div>
+    </section>
+    <section class="tablet-touchpad-section" aria-label="觸控板">
+      <div class="touchpad-layout">
+        <div class="touchpad-main">
+          <div id="touchpad">單指移動／點擊<br>點兩下後按住拖曳<br>雙指捲動／右鍵</div>
+          <div class="row touchpad-buttons">
+            <button class="key mouse-button" data-mouse-button="1">左鍵</button>
+            <button class="key mouse-button" data-mouse-button="4">中鍵</button>
+            <button class="key mouse-button" data-mouse-button="2">右鍵</button>
+          </div>
+          <div class="touchpad-horizontal">
+            <button class="key" data-mouse="H,2">← 左滾動</button>
+            <button class="key" data-mouse="H,-2">右滾動 →</button>
+          </div>
+        </div>
+        <div class="touchpad-vertical" aria-label="上下滾動">
+          <button class="key" data-mouse="W,2">▲<span>上</span></button>
+          <button class="key" data-mouse="W,-2">▼<span>下</span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

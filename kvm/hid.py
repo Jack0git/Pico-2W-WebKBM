@@ -83,6 +83,16 @@ class HIDController:
                 raise ValueError("滑鼠滾輪格式需為 W,delta")
             wheel = self._parse_int(parts[1])
             self.mouse.move(wheel=max(-127, min(127, wheel)))
+        elif action == "H":
+            if len(parts) != 2:
+                raise ValueError("水平滾動格式需為 H,delta")
+            wheel = self._parse_int(parts[1])
+            wheel = max(-127, min(127, wheel))
+            try:
+                self.keyboard.press(KEYCODE_MAP["LSHIFT"])
+                self.mouse.move(wheel=wheel)
+            finally:
+                self.keyboard.release(KEYCODE_MAP["LSHIFT"])
         else:
             raise ValueError("不支援的滑鼠指令")
 

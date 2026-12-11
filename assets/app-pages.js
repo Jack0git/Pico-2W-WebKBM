@@ -90,6 +90,41 @@ function initializeKeyboard84() {
     pageContent.querySelectorAll('.kcap.pressed').forEach(element => element.classList.remove('pressed'));
     post('/release_all');
   });
+
+  const keyboardPage = pageContent.querySelector('.keyboard84-page');
+  const fullscreenButton = pageContent.querySelector('#keyboard84-fullscreen-btn');
+
+  if (keyboardPage && fullscreenButton) {
+    function updateFullscreenButton() {
+      const active = document.fullscreenElement === keyboardPage || keyboardPage.classList.contains('fullscreen-fallback');
+      fullscreenButton.textContent = active ? '退出全螢幕' : '全螢幕';
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (keyboardPage.classList.contains('fullscreen-fallback')) {
+          keyboardPage.classList.remove('fullscreen-fallback');
+          updateFullscreenButton();
+          return;
+        }
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (keyboardPage.requestFullscreen) {
+          await keyboardPage.requestFullscreen();
+        } else {
+          keyboardPage.classList.add('fullscreen-fallback');
+        }
+      } catch (error) {
+        keyboardPage.classList.toggle('fullscreen-fallback');
+        console.warn('Unable to enter keyboard84 fullscreen:', error);
+      }
+      updateFullscreenButton();
+    }
+
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    updateFullscreenButton();
+  }
 }
 
 let totalSec = 600;
@@ -146,6 +181,46 @@ function initializeTextBox() {
   }
   pageContent.querySelector('#send-txt-btn').addEventListener('click', () => sendText(false));
   pageContent.querySelector('#send-txt-enter-btn').addEventListener('click', () => sendText(true));
+}
+
+function initializeTablet() {
+  initializeKeyboard84();
+  initializeTouchpad();
+
+  const tabletPage = pageContent.querySelector('.tablet-page');
+  const fullscreenButton = pageContent.querySelector('#tablet-fullscreen-btn');
+
+  if (!tabletPage || !fullscreenButton) return;
+
+  function updateFullscreenButton() {
+    const active = document.fullscreenElement === tabletPage || tabletPage.classList.contains('fullscreen-fallback');
+    fullscreenButton.textContent = active ? '退出全螢幕' : '全螢幕';
+  }
+
+  async function toggleTabletFullscreen() {
+    try {
+      if (tabletPage.classList.contains('fullscreen-fallback')) {
+        tabletPage.classList.remove('fullscreen-fallback');
+        updateFullscreenButton();
+        return;
+      }
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (tabletPage.requestFullscreen) {
+        await tabletPage.requestFullscreen();
+      } else {
+        tabletPage.classList.add('fullscreen-fallback');
+      }
+    } catch (error) {
+      tabletPage.classList.toggle('fullscreen-fallback');
+      console.warn('Unable to enter tablet fullscreen:', error);
+    }
+    updateFullscreenButton();
+  }
+
+  fullscreenButton.addEventListener('click', toggleTabletFullscreen);
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  updateFullscreenButton();
 }
 
 function initializeTouchpad() {
