@@ -20,9 +20,6 @@ const fallbackPages = [
   { id: 'custom_keyboard', label: '自訂鍵盤', toggleable: true },
   { id: 'media', label: '追劇遙控', toggleable: true },
   { id: 'presentation', label: '簡報遙控', toggleable: true },
-  { id: 'qwerty', label: '簡易英文', toggleable: true },
-  { id: 'dj', label: 'DJ 混音', toggleable: true },
-  { id: 'macro', label: 'Macro', toggleable: true },
   { id: 'shortcuts', label: '快捷/F鍵', toggleable: true },
   { id: 'wifi', label: 'Wi-Fi 設定', toggleable: true },
   { id: 'panel_settings', label: 'Panel 開關', toggleable: false },
@@ -244,7 +241,6 @@ function initializePage(pageId) {
   if (pageId === 'keyboard84') initializeKeyboard84();
   if (pageId === 'presentation') initializePresentation();
   if (pageId === 'text') initializeTextBox();
-  if (pageId === 'qwerty') initializeQwerty();
   if (pageId === 'touchpad') initializeTouchpad();
   if (pageId === 'wifi') {
     initializeWifiSettings();

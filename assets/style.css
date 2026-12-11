@@ -76,27 +76,6 @@
     .num-key { padding: 20px 0; font-size: 20px; font-weight: bold; background: #313244; border: 1px solid #45475a; border-radius: 10px; color: #fff; }
     .num-key:active { background: #89b4fa; color: #11111b; }
 
-    /* 簡易 QWERTY */
-    .kb-row { display: flex; gap: 3px; margin-bottom: 5px; justify-content: center; }
-    .kb-key { flex: 1; padding: 14px 0; text-align: center; background: #313244; border: 1px solid #45475a; border-radius: 5px; font-size: 15px; font-weight: bold; color: #fff; }
-    .kb-key:active { background: #89b4fa; color: #11111b; }
-
-    /* DJ 混音台 */
-    .dj-decks { display: flex; gap: 8px; margin-bottom: 10px; }
-    .deck { flex: 1; background: #181825; border: 1px solid #313244; border-radius: 10px; padding: 8px; }
-    .deck-title { text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 6px; }
-    .deck-a .deck-title { color: #89b4fa; }
-    .deck-b .deck-title { color: #f38ba8; }
-    .dj-btn { width: 100%; padding: 14px 0; margin-bottom: 6px; border-radius: 8px; border: none; font-weight: bold; font-size: 14px; color: #11111b; }
-    .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .pad { padding: 18px 0; border-radius: 8px; border: none; font-weight: bold; font-size: 15px; color: #11111b; }
-
-    /* Macro 巨集 */
-    .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .macro-btn { padding: 16px 6px; background: #1e1e2e; border: 1px solid #45475a; border-radius: 10px; color: #cdd6f4; text-align: center; }
-    .macro-title { font-size: 13px; font-weight: bold; color: #89b4fa; display: block; margin-bottom: 3px; }
-    .macro-sub { font-size: 11px; color: #a6adc8; }
-
     /* 觸控滑鼠 */
     #touchpad { width: 100%; height: 420px; background: #181825; border: 2px dashed #45475a; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c7086; touch-action: none; }
     .mouse-button.pressed { background: #89b4fa; color: #11111b; transform: scale(0.97); }
@@ -158,3 +137,60 @@
       accent-color: #89b4fa;
     }
     #panel-setting-status { min-height: 1.5em; color: #a6adc8; }
+
+    .page-content { width: 100%; }
+
+    @media (min-width: 700px) {
+      body { padding: 14px 18px 24px; }
+      #page-content { max-width: 900px; margin: 0 auto; }
+      .tabs { flex-wrap: wrap; overflow-x: visible; }
+      .tab { padding-inline: 14px; }
+      #touchpad { height: clamp(360px, 58vh, 520px); }
+      .numpad-grid { max-width: 620px; margin: 0 auto; }
+      .grid-f { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .row button.key { max-width: none; }
+    }
+
+    @media (max-width: 699px) {
+      .topbar { gap: 8px; }
+      .top-actions { flex-shrink: 0; }
+      .top-actions .pill-btn { padding-inline: 8px; }
+      .tabs { flex-wrap: nowrap; margin-inline: -8px; padding-inline: 8px; }
+      .tab { font-size: 12px; }
+      .kb-toolbar { align-items: flex-start; }
+      .kb-hint { max-width: 55%; line-height: 1.35; }
+      .timer-box { align-items: flex-end; }
+      .huge-btn { padding-block: 26px; font-size: 20px; }
+      #touchpad { height: clamp(280px, 48vh, 420px); }
+      .numpad-grid { gap: 6px; }
+      .num-key { padding-block: 16px; font-size: 18px; }
+      .grid-f { grid-template-columns: repeat(2, 1fr); }
+      .custom-key-toolbar { align-items: center; }
+      .custom-key-row { grid-template-columns: 1fr; }
+      .custom-key-row input:nth-of-type(2), .custom-key-controls { grid-column: auto; }
+    }
+
+    @media (max-width: 380px) {
+      body { padding-inline: 6px; }
+      .brand { font-size: 12px; }
+      .top-actions { gap: 4px; }
+      .top-actions .pill-btn { font-size: 11px; }
+      .pin-grid { grid-template-columns: repeat(3, 68px); gap: 9px; }
+      .pin-btn { height: 58px; }
+      .row { gap: 4px; }
+      button.key { min-width: 40px; padding-inline: 2px; font-size: 13px; }
+      .num-key { min-height: 62px; font-size: 16px; }
+      .custom-key-mode { gap: 5px; }
+      .custom-key-mode .pill-btn { font-size: 11px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      body { padding: 6px 10px 10px; }
+      .topbar { margin-bottom: 4px; }
+      .tabs { margin-bottom: 5px; }
+      #touchpad { height: min(52vh, 300px); }
+      .kcap { height: 36px; }
+      .kb84 { min-width: 620px; }
+      .timer-val { font-size: 22px; }
+      .huge-btn { padding-block: 18px; }
+    }

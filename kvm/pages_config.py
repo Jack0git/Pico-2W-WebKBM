@@ -9,10 +9,7 @@ PAGES = [
     {'id': 'custom_keyboard', 'label': '自訂鍵盤', 'toggleable': True},
     {'id': 'media', 'label': '追劇遙控', 'toggleable': True},
     {'id': 'presentation', 'label': '簡報遙控', 'toggleable': True},
-    {'id': 'macro', 'label': 'Macro', 'toggleable': True},
-    {'id': 'qwerty', 'label': '簡易英文', 'toggleable': True},
     {'id': 'shortcuts', 'label': '快捷/F鍵', 'toggleable': True},
-    {'id': 'dj', 'label': 'DJ 混音', 'toggleable': True},
     {'id': 'panel_settings', 'label': 'Panel 開關', 'toggleable': False},
     {'id': 'wifi', 'label': 'Wi-Fi 設定', 'toggleable': True},
 ]
