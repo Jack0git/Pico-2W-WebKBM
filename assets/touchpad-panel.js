@@ -158,4 +158,32 @@ function initializeTouchpad() {
     button.addEventListener('pointercancel', release);
     button.addEventListener('lostpointercapture', release);
   });
+
+  const scrollHolds = new Map();
+  pageContent.querySelectorAll('[data-scroll-hold="true"]').forEach(button => {
+    const stop = () => {
+      const hold = scrollHolds.get(button);
+      if (!hold) return;
+      clearInterval(hold.timer);
+      scrollHolds.delete(button);
+      button.classList.remove('pressed');
+    };
+
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      stop();
+      const command = button.dataset.mouse;
+      sendMouseCommand(command);
+      const timer = setInterval(() => {
+        sendMouseCommand(command);
+      }, 70);
+      scrollHolds.set(button, { pointerId: event.pointerId, timer });
+      button.classList.add('pressed');
+    });
+
+    button.addEventListener('pointerup', stop);
+    button.addEventListener('pointercancel', stop);
+    button.addEventListener('lostpointercapture', stop);
+  });
 }

@@ -241,6 +241,7 @@ tabBar.addEventListener('click', event => {
 pageContent.addEventListener('click', event => {
   const mouseButton = event.target.closest('[data-mouse]');
   if (mouseButton && pageContent.contains(mouseButton)) {
+    if (mouseButton.dataset.scrollHold === 'true') return;
     sendMouseCommand(mouseButton.dataset.mouse);
     return;
   }

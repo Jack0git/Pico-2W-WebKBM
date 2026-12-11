@@ -175,6 +175,12 @@
       margin-top: 4px;
       font-size: 11px;
     }
+    [data-scroll-hold="true"].pressed,
+    [data-scroll-hold="true"]:active {
+      background: #89b4fa;
+      color: #11111b;
+      transform: scale(0.97);
+    }
     .compact-touchpad-page .embedded-touchpad {
       margin-top: 10px;
     }
