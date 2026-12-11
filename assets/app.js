@@ -8,6 +8,7 @@ let mouseWs = null;
 let mouseWsConnecting = false;
 let keyboardWs = null;
 let keyboardWsConnecting = false;
+let fullscreenLocked = false;
 
 const pageContent = document.getElementById('page-content');
 const tabBar = document.getElementById('tab-bar');
@@ -325,6 +326,145 @@ document.getElementById('lock-btn').addEventListener('click', () => {
   updatePinUI();
   document.getElementById('lock-screen').style.display = 'flex';
 });
+
+const fullscreenLockButton = document.getElementById('fullscreen-lock-btn');
+const fullscreenExitButton = document.createElement('button');
+fullscreenExitButton.id = 'fullscreen-exit-btn';
+fullscreenExitButton.type = 'button';
+fullscreenExitButton.textContent = '×';
+fullscreenExitButton.setAttribute('aria-label', '退出全螢幕');
+document.body.appendChild(fullscreenExitButton);
+
+let fullscreenExitDragging = false;
+let fullscreenExitMoved = false;
+let fullscreenExitPointerId = null;
+let fullscreenExitOffsetX = 0;
+let fullscreenExitOffsetY = 0;
+
+function keepFullscreenExitInsideViewport() {
+  const rect = fullscreenExitButton.getBoundingClientRect();
+  const left = Math.max(6, Math.min(window.innerWidth - rect.width - 6, rect.left));
+  const top = Math.max(6, Math.min(window.innerHeight - rect.height - 6, rect.top));
+  fullscreenExitButton.style.left = `${left}px`;
+  fullscreenExitButton.style.top = `${top}px`;
+  fullscreenExitButton.style.right = 'auto';
+}
+
+function saveFullscreenExitPosition() {
+  localStorage.setItem('kvm-fullscreen-exit-position', JSON.stringify({
+    left: fullscreenExitButton.style.left,
+    top: fullscreenExitButton.style.top,
+  }));
+}
+
+function restoreFullscreenExitPosition() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('kvm-fullscreen-exit-position') || '{}');
+    if (saved.left) fullscreenExitButton.style.left = saved.left;
+    if (saved.top) fullscreenExitButton.style.top = saved.top;
+    if (saved.left || saved.top) fullscreenExitButton.style.right = 'auto';
+  } catch (error) {
+    console.warn('Unable to restore fullscreen exit button position:', error);
+  }
+}
+
+restoreFullscreenExitPosition();
+
+fullscreenExitButton.addEventListener('pointerdown', event => {
+  if (!fullscreenLocked) return;
+  fullscreenExitDragging = true;
+  fullscreenExitMoved = false;
+  fullscreenExitPointerId = event.pointerId;
+  const rect = fullscreenExitButton.getBoundingClientRect();
+  fullscreenExitOffsetX = event.clientX - rect.left;
+  fullscreenExitOffsetY = event.clientY - rect.top;
+  fullscreenExitButton.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+fullscreenExitButton.addEventListener('pointermove', event => {
+  if (!fullscreenExitDragging || event.pointerId !== fullscreenExitPointerId) return;
+  const left = event.clientX - fullscreenExitOffsetX;
+  const top = event.clientY - fullscreenExitOffsetY;
+  const maxLeft = window.innerWidth - fullscreenExitButton.offsetWidth - 6;
+  const maxTop = window.innerHeight - fullscreenExitButton.offsetHeight - 6;
+  fullscreenExitButton.style.left = `${Math.max(6, Math.min(maxLeft, left))}px`;
+  fullscreenExitButton.style.top = `${Math.max(6, Math.min(maxTop, top))}px`;
+  fullscreenExitButton.style.right = 'auto';
+  if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1) {
+    fullscreenExitMoved = true;
+  }
+  event.preventDefault();
+});
+
+function finishFullscreenExitDrag(event) {
+  if (!fullscreenExitDragging || event.pointerId !== fullscreenExitPointerId) return;
+  fullscreenExitDragging = false;
+  fullscreenExitPointerId = null;
+  keepFullscreenExitInsideViewport();
+  saveFullscreenExitPosition();
+}
+
+fullscreenExitButton.addEventListener('pointerup', finishFullscreenExitDrag);
+fullscreenExitButton.addEventListener('pointercancel', finishFullscreenExitDrag);
+window.addEventListener('resize', keepFullscreenExitInsideViewport);
+
+function updateFullscreenLockButton() {
+  fullscreenLockButton.textContent = fullscreenLocked ? '全螢幕鎖：開' : '全螢幕鎖：關';
+  fullscreenLockButton.classList.toggle('on', fullscreenLocked);
+  fullscreenExitButton.classList.toggle('visible', fullscreenLocked);
+}
+
+async function setFullscreenLock(locked) {
+  fullscreenLocked = locked;
+  document.documentElement.classList.toggle('panel-fullscreen-fallback', false);
+
+  try {
+    if (locked) {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        document.documentElement.classList.add('panel-fullscreen-fallback');
+      }
+    } else {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      }
+      document.documentElement.classList.remove('panel-fullscreen-fallback');
+    }
+  } catch (error) {
+    if (locked) {
+      document.documentElement.classList.add('panel-fullscreen-fallback');
+    } else {
+      document.documentElement.classList.remove('panel-fullscreen-fallback');
+      fullscreenLocked = false;
+    }
+    console.warn('Unable to toggle fullscreen lock:', error);
+  }
+
+  updateFullscreenLockButton();
+}
+
+fullscreenLockButton.addEventListener('click', () => {
+  setFullscreenLock(!fullscreenLocked);
+});
+
+fullscreenExitButton.addEventListener('click', () => {
+  if (!fullscreenExitMoved) {
+    setFullscreenLock(false);
+  }
+  fullscreenExitMoved = false;
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) {
+    fullscreenLocked = true;
+  } else if (!document.documentElement.classList.contains('panel-fullscreen-fallback')) {
+    fullscreenLocked = false;
+  }
+  updateFullscreenLockButton();
+});
+updateFullscreenLockButton();
 
 let jiggleTimer = null;
 let jiggleDir = 1;
