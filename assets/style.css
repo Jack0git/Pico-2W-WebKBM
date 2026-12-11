@@ -144,7 +144,22 @@
     .huge-btn { width: 100%; padding: 34px 10px; font-size: 22px; font-weight: bold; border-radius: 14px; border: none; margin-top: 8px; }
     .huge-btn:active { opacity: 0.8; transform: scale(0.98); }
     .timer-box { background: #181825; border: 1px solid #313244; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .timer-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .timer-val { font-size: 26px; font-weight: bold; font-variant-numeric: tabular-nums; color: #f9e2af; }
+    .timer-main { min-width: 126px; }
+    .timer-editor { display: flex; align-items: center; gap: 5px; height: 31px; }
+    .timer-editor[hidden] { display: none; }
+    .timer-editor label { display: flex; align-items: center; gap: 3px; color: #a6adc8; font-size: 12px; }
+    .timer-editor input { width: 52px; height: 32px; border: 1px solid #45475a; border-radius: 7px; background: #313244; color: #f9e2af; text-align: center; font-size: 18px; font-weight: bold; }
+    .timer-editor-colon { color: #f9e2af; font-size: 18px; font-weight: bold; }
+    .timer-status { margin-top: 2px; color: #fff; font-size: 16px; font-weight: bold; line-height: 1; }
+    .timer-status[hidden] { display: none; }
+    .timer-finished { border-color: #f38ba8; background: #5a1f2f; animation: timer-alert-flash 0.7s ease-in-out 6 alternate; }
+    .timer-finished .timer-val { color: #fff !important; text-shadow: 0 0 12px #f38ba8; }
+    @keyframes timer-alert-flash {
+      from { box-shadow: 0 0 0 rgba(243, 139, 168, 0); transform: scale(1); }
+      to { box-shadow: 0 0 18px rgba(243, 139, 168, 0.95); transform: scale(1.015); }
+    }
 
     /* Numpad 硬體數字鍵區 */
     .numpad-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

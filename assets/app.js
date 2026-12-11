@@ -223,6 +223,9 @@ async function loadPage(pageId) {
   activeGroup = page.group || activeGroup;
 
   const loadId = ++pageLoadId;
+  if (activePage === 'presentation' && typeof pausePresentationTimerOnLeave === 'function') {
+    pausePresentationTimerOnLeave();
+  }
   if (activePage === 'keyboard84') {
     const keyboardPage = pageContent.querySelector('.keyboard84-page');
     if (keyboardPage) keyboardPage.classList.remove('fullscreen-fallback');

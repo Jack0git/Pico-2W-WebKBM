@@ -1,10 +1,23 @@
 <div class="page-content presentation-page compact-touchpad-page">
     <div class="timer-box">
-      <div>
+      <div class="timer-main">
         <div style="font-size:11px; color:#a6adc8;">演講計時器</div>
         <div class="timer-val" id="timer-display">10:00</div>
+        <div class="timer-status" id="timer-status" role="status" aria-live="assertive" hidden>時間到！</div>
+        <div class="timer-editor" id="timer-editor" hidden>
+          <label>
+            <input id="timer-minutes" type="number" min="0" max="999" value="10" inputmode="numeric" aria-label="分鐘">
+            <span>分</span>
+          </label>
+          <span class="timer-editor-colon">:</span>
+          <label>
+            <input id="timer-seconds" type="number" min="0" max="59" value="0" inputmode="numeric" aria-label="秒">
+            <span>秒</span>
+          </label>
+        </div>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div class="timer-actions">
+        <button class="key" style="padding:10px 12px;" id="timer-edit">編輯</button>
         <button class="key primary" style="padding:10px 14px;" id="timer-btn">開始</button>
         <button class="key" style="padding:10px 12px;" id="timer-reset">重設</button>
       </div>
