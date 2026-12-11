@@ -6,7 +6,11 @@ from kvm.pages_config import PAGES
 
 STATIC_FILES = (
     ("/assets/style.css", "assets/style.css", "text/css"),
-    ("/assets/app-pages.js", "assets/app-pages.js", "application/javascript"),
+    ("/assets/keyboard84-panel.js", "assets/keyboard84-panel.js", "application/javascript"),
+    ("/assets/touchpad-panel.js", "assets/touchpad-panel.js", "application/javascript"),
+    ("/assets/tablet-panel.js", "assets/tablet-panel.js", "application/javascript"),
+    ("/assets/presentation-panel.js", "assets/presentation-panel.js", "application/javascript"),
+    ("/assets/text-panel.js", "assets/text-panel.js", "application/javascript"),
     ("/assets/app-custom-keyboard.js", "assets/app-custom-keyboard.js", "application/javascript"),
     ("/assets/app-settings-pages.js", "assets/app-settings-pages.js", "application/javascript"),
     ("/assets/app.js", "assets/app.js", "application/javascript"),
