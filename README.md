@@ -5,7 +5,6 @@
 ## 專案檔案
 
 ```text
-boot.py                 CircuitPython 開機掛載與 USB 存取設定
 code.py                 CircuitPython 啟動程式與主迴圈
 kvm/                    Wi-Fi 設定、HID 控制、按鍵映射與 HTTP 路由
 assets/                 共用網頁樣式與依功能拆分的 JavaScript
@@ -26,6 +25,18 @@ index.html              網頁應用程式外框
 此專案固定以 USB mode 執行，USB 磁碟可讀寫，不再使用 GP17 切換或板內 NVM 儲存模式。
 
 手機或電腦連線至開發板建立的 Wi-Fi 熱點，再用瀏覽器開啟開發板的熱點 IP 位址。網頁由開發板上的伺服器提供；直接在電腦開啟 `index.html` 不能取代裝置伺服器。
+
+## 開機卡住現象與 USB 插孔注意事項
+
+<div style="color: red; font-weight: bold; font-size: 1.15em;">
+
+⚠️ 目前技術尚未成熟，若主機的 BIOS/UEFI 開機選擇或 USB 開機設定會辨識 USB 儲存／開機碟，插上 Pico 2 W 後可能在 POST 或開機階段卡住。這不是程式已停止執行的保證，但可能會干擾開機流程。
+
+請小心不要插到會辨識 USB 開機碟的插孔。
+
+</div>
+
+優先使用主機板可正常辨識一般 USB 裝置的後置 USB 埠，並在 BIOS/UEFI 中將 SSD/NVMe 設為第一開機裝置。若插入後主機卡住，請先拔除 Pico，再進行開機設定或直接選擇正常的磁碟開機。
 
 ## 觸控滑鼠
 
