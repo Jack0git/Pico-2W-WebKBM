@@ -31,11 +31,12 @@ PAGE_FILES = (
 )
 
 
-class MouseWebsocketHandler:
+class HIDWebsocketHandler:
     def __init__(self, hid, flash_activity):
         self.hid = hid
         self.flash_activity = flash_activity
-        self.websocket = None
+        self.mouse_websocket = None
+        self.keyboard_websocket = None
 
 
 def register_file_route(server, route_path, file_path, content_type):
@@ -112,15 +113,25 @@ def register_routes(server, hid, ap_ssid, flash_activity, ws_handler=None):
     if ws_handler is not None:
         @server.route("/ws/mouse", GET)
         def mouse_websocket(request: Request):
-            if ws_handler.websocket is not None:
+            if ws_handler.mouse_websocket is not None:
                 try:
-                    ws_handler.websocket.close()
+                    ws_handler.mouse_websocket.close()
                 except Exception:
                     pass
-            ws_handler.websocket = Websocket(request)
-            return ws_handler.websocket
+            ws_handler.mouse_websocket = Websocket(request)
+            return ws_handler.mouse_websocket
+
+        @server.route("/ws/hid", GET)
+        def keyboard_websocket(request: Request):
+            if ws_handler.keyboard_websocket is not None:
+                try:
+                    ws_handler.keyboard_websocket.close()
+                except Exception:
+                    pass
+            ws_handler.keyboard_websocket = Websocket(request)
+            return ws_handler.keyboard_websocket
 
 
 def create_websocket_handler(hid, flash_activity):
-    return MouseWebsocketHandler(hid, flash_activity)
+    return HIDWebsocketHandler(hid, flash_activity)
 

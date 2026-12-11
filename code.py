@@ -61,8 +61,8 @@ def run_server():
         try:
             server.poll()
             
-            if ws_handler.websocket is not None:
-                data = ws_handler.websocket.receive(fail_silently=True)
+            if ws_handler.mouse_websocket is not None:
+                data = ws_handler.mouse_websocket.receive(fail_silently=True)
                 if data is not None:
                     try:
                         command = data.decode("utf-8") if isinstance(data, bytes) else data
@@ -71,6 +71,28 @@ def run_server():
                         hid.control_mouse(command)
                     except Exception as e:
                         print("WebSocket error:", e)
+
+            if ws_handler.keyboard_websocket is not None:
+                data = ws_handler.keyboard_websocket.receive(fail_silently=True)
+                if data is not None:
+                    try:
+                        command = data.decode("utf-8") if isinstance(data, bytes) else data
+                        if command.startswith("P,"):
+                            flash_activity()
+                            hid.press(command[2:].strip())
+                        elif command.startswith("R,"):
+                            hid.release(command[2:].strip())
+                        elif command == "A,":
+                            flash_activity()
+                            hid.release_all()
+                        elif command.startswith("K,"):
+                            flash_activity()
+                            hid.send_key(command[2:].strip())
+                        elif command.startswith("T,"):
+                            flash_activity()
+                            hid.type_text(command[2:])
+                    except Exception as e:
+                        print("Keyboard WebSocket error:", e)
             
             now = time.monotonic()
             diff = now - last_beat

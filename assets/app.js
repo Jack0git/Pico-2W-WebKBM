@@ -6,6 +6,8 @@ let customKeyboardDraft = null;
 let customKeyActions = null;
 let mouseWs = null;
 let mouseWsConnecting = false;
+let keyboardWs = null;
+let keyboardWsConnecting = false;
 
 const pageContent = document.getElementById('page-content');
 const tabBar = document.getElementById('tab-bar');
@@ -26,9 +28,64 @@ const fallbackPages = [
   { id: 'panel_settings', label: 'Panel 開關', toggleable: false },
 ];
 
-const post = (url, body = '') => fetch(url, { method: 'POST', body }).catch(error => {
-  console.error(`Request to ${url} failed`, error);
-});
+function ensureKeyboardWs() {
+  if (keyboardWs && keyboardWs.readyState === WebSocket.OPEN) return;
+  if (keyboardWsConnecting) return;
+
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  keyboardWsConnecting = true;
+  try {
+    keyboardWs = new WebSocket(`${protocol}//${window.location.host}/ws/hid`);
+    keyboardWs.onopen = () => {
+      keyboardWsConnecting = false;
+    };
+    keyboardWs.onerror = error => {
+      keyboardWsConnecting = false;
+      console.error('Keyboard WebSocket error:', error);
+    };
+    keyboardWs.onclose = () => {
+      keyboardWsConnecting = false;
+      keyboardWs = null;
+    };
+  } catch (error) {
+    keyboardWsConnecting = false;
+    keyboardWs = null;
+    console.error('Failed to create Keyboard WebSocket:', error);
+  }
+}
+
+function sendKeyboardCommand(command, fallbackUrl, fallbackBody) {
+  ensureKeyboardWs();
+  if (keyboardWs && keyboardWs.readyState === WebSocket.OPEN) {
+    try {
+      keyboardWs.send(command);
+      return;
+    } catch (error) {
+      console.error('Failed to send keyboard command:', error);
+    }
+  }
+  fetch(fallbackUrl, { method: 'POST', body: fallbackBody }).catch(error => {
+    console.error(`Request to ${fallbackUrl} failed`, error);
+  });
+}
+
+const post = (url, body = '') => {
+  if (url === '/press') {
+    sendKeyboardCommand(`P,${body}`, url, body);
+  } else if (url === '/release') {
+    sendKeyboardCommand(`R,${body}`, url, body);
+  } else if (url === '/release_all') {
+    sendKeyboardCommand('A,', url, body);
+  } else if (url === '/key') {
+    sendKeyboardCommand(`K,${body}`, url, body);
+  } else if (url === '/type') {
+    sendKeyboardCommand(`T,${body}`, url, body);
+  } else {
+    fetch(url, { method: 'POST', body }).catch(error => {
+      console.error(`Request to ${url} failed`, error);
+    });
+  }
+};
 
 function ensureMouseWs() {
   if (mouseWs && mouseWs.readyState === WebSocket.OPEN) return;
@@ -69,7 +126,10 @@ function sendMouseCommand(command) {
   }
 }
 
-window.addEventListener('load', ensureMouseWs);
+window.addEventListener('load', () => {
+  ensureMouseWs();
+  ensureKeyboardWs();
+});
 
 function createDefaultPanelVisibility() {
   return pages.reduce((result, page) => {
