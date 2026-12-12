@@ -185,15 +185,29 @@ function initializeCustomKeyboard() {
 
   async function loadInstalledKeyboard() {
     setStatus('正在讀取已安裝的鍵盤設定...');
+    let catalogWarning = '';
+
     try {
       if (!customKeyActions) {
-        const actionsResponse = await fetch('/keyboard-actions');
-        if (!actionsResponse.ok) throw new Error(`按鍵清單讀取失敗：${actionsResponse.status}`);
-        const catalog = await actionsResponse.json();
-        customKeyCategories = catalog.categories || [];
-        customKeyActions = new Map(
-          (catalog.actions || []).map(action => [action.code, action]),
-        );
+        try {
+          const actionsResponse = await fetch('/keyboard-actions');
+          if (!actionsResponse.ok) throw new Error(`按鍵清單讀取失敗：${actionsResponse.status}`);
+          const catalog = await actionsResponse.json();
+          customKeyCategories = catalog.categories || [];
+          customKeyActions = new Map(
+            (catalog.actions || []).map(action => [action.code, action]),
+          );
+          if (!customKeyCategories.length || !customKeyActions.size) {
+            throw new Error('按鍵清單格式無可用動作');
+          }
+        } catch (error) {
+          console.warn('Unable to load HID action catalog', error);
+          catalogWarning = '；HID 動作清單暫時無法載入';
+          customKeyCategories = [
+            { id: 'fallback', label: '目前設定中的 HID 動作', order: 10 },
+          ];
+          customKeyActions = new Map();
+        }
       }
 
       const response = await fetch('/keyboard-config', { cache: 'no-store' });
@@ -201,9 +215,34 @@ function initializeCustomKeyboard() {
       customKeyboardDraft = normalizeCustomKeyboard(await response.json());
       if (!pageContent.contains(editor)) return;
 
+      customKeyboardDraft.buttons.forEach(item => {
+        if (
+          item.action.type === 'key'
+          && item.action.value
+          && !customKeyActions.has(item.action.value)
+        ) {
+          customKeyActions.set(item.action.value, {
+            code: item.action.value,
+            label: item.action.value,
+            description: '',
+            category: 'fallback',
+            order: 10,
+          });
+        }
+      });
+      if (!customKeyActions.has('ENTER')) {
+        customKeyActions.set('ENTER', {
+          code: 'ENTER',
+          label: 'Enter',
+          description: '確認或換行',
+          category: 'fallback',
+          order: 20,
+        });
+      }
+
       columnsInput.value = String(customKeyboardDraft.columns);
       renderEditor();
-      setStatus('已載入裝置上的自訂鍵盤。');
+      setStatus(`已載入裝置上的自訂鍵盤${catalogWarning}。`);
     } catch (error) {
       console.error('Unable to load custom keyboard', error);
       if (pageContent.contains(editor)) setStatus(`載入失敗：${error.message}`);
