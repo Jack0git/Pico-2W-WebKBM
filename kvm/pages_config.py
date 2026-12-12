@@ -1,18 +1,25 @@
 # Pages and Panel visibility configuration
 # 新增頁面時只需在此修改
 
+PANEL_GROUPS = [
+    {'id': 'keyboard', 'label': '鍵盤', 'label_key': 'groups.keyboard', 'order': 10},
+    {'id': 'mouse', 'label': '滑鼠', 'label_key': 'groups.mouse', 'order': 20},
+    {'id': 'applications', 'label': '應用', 'label_key': 'groups.applications', 'order': 30},
+    {'id': 'system', 'label': '系統', 'label_key': 'groups.system', 'order': 40},
+]
+
 PAGES = [
-    {'id': 'keyboard84', 'label': '84鍵注音', 'group': '鍵盤', 'toggleable': True},
-    {'id': 'numpad', 'label': 'Numpad', 'group': '鍵盤', 'toggleable': True},
-    {'id': 'text', 'label': '文字框', 'group': '鍵盤', 'toggleable': True},
-    {'id': 'custom_keyboard', 'label': '自訂鍵盤', 'group': '鍵盤', 'toggleable': True},
-    {'id': 'shortcuts', 'label': '快捷/F鍵', 'group': '鍵盤', 'toggleable': True},
-    {'id': 'touchpad', 'label': '觸控滑鼠', 'group': '輸入', 'toggleable': True},
-    {'id': 'tablet', 'label': '平板鍵盤', 'group': '輸入', 'toggleable': True},
-    {'id': 'media', 'label': '追劇遙控', 'group': '應用', 'toggleable': True},
-    {'id': 'presentation', 'label': '簡報遙控', 'group': '應用', 'toggleable': True},
-    {'id': 'wifi', 'label': 'Wi-Fi 設定', 'group': '系統', 'toggleable': True},
-    {'id': 'panel_settings', 'label': 'Panel 開關', 'group': '系統', 'toggleable': False},
+    {'id': 'keyboard84', 'label': '84鍵注音', 'label_key': 'pages.keyboard84', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'numpad', 'label': 'Numpad', 'label_key': 'pages.numpad', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'text', 'label': '文字框', 'label_key': 'pages.text', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'custom_keyboard', 'label': '自訂鍵盤', 'label_key': 'pages.custom_keyboard', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'shortcuts', 'label': '快捷/F鍵', 'label_key': 'pages.shortcuts', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'tablet', 'label': '平板鍵盤', 'label_key': 'pages.tablet', 'group': 'keyboard', 'toggleable': True},
+    {'id': 'touchpad', 'label': '觸控滑鼠', 'label_key': 'pages.touchpad', 'group': 'mouse', 'toggleable': True},
+    {'id': 'media', 'label': '追劇遙控', 'label_key': 'pages.media', 'group': 'applications', 'toggleable': True},
+    {'id': 'presentation', 'label': '簡報遙控', 'label_key': 'pages.presentation', 'group': 'applications', 'toggleable': True},
+    {'id': 'wifi', 'label': 'Wi-Fi 設定', 'label_key': 'pages.wifi', 'group': 'system', 'toggleable': True},
+    {'id': 'panel_settings', 'label': 'Panel 開關', 'label_key': 'pages.panel_settings', 'group': 'system', 'toggleable': False},
 ]
 
 # Default visibility for toggleable pages (panel_settings is always visible)

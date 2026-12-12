@@ -1,4 +1,5 @@
 let pages = [];
+let pageGroups = [];
 let activePage = null;
 let pageLoadId = 0;
 let activeGroup = null;
@@ -14,19 +15,27 @@ let fullscreenLocked = false;
 const pageContent = document.getElementById('page-content');
 const tabBar = document.getElementById('tab-bar');
 
-const fallbackPages = [
-  { id: 'keyboard84', label: '84鍵注音', group: '鍵盤', toggleable: true },
-  { id: 'numpad', label: 'Numpad', group: '鍵盤', toggleable: true },
-  { id: 'text', label: '文字框', group: '鍵盤', toggleable: true },
-  { id: 'custom_keyboard', label: '自訂鍵盤', group: '鍵盤', toggleable: true },
-  { id: 'shortcuts', label: '快捷/F鍵', group: '鍵盤', toggleable: true },
-  { id: 'touchpad', label: '觸控滑鼠', group: '輸入', toggleable: true },
-  { id: 'tablet', label: '平板鍵盤', group: '輸入', toggleable: true },
-  { id: 'media', label: '追劇遙控', group: '應用', toggleable: true },
-  { id: 'presentation', label: '簡報遙控', group: '應用', toggleable: true },
-  { id: 'wifi', label: 'Wi-Fi 設定', group: '系統', toggleable: true },
-  { id: 'panel_settings', label: 'Panel 開關', group: '系統', toggleable: false },
-];
+const fallbackPageConfig = {
+  groups: [
+    { id: 'keyboard', label: '鍵盤', label_key: 'groups.keyboard', order: 10 },
+    { id: 'mouse', label: '滑鼠', label_key: 'groups.mouse', order: 20 },
+    { id: 'applications', label: '應用', label_key: 'groups.applications', order: 30 },
+    { id: 'system', label: '系統', label_key: 'groups.system', order: 40 },
+  ],
+  pages: [
+    { id: 'keyboard84', label: '84鍵注音', label_key: 'pages.keyboard84', group: 'keyboard', toggleable: true },
+    { id: 'numpad', label: 'Numpad', label_key: 'pages.numpad', group: 'keyboard', toggleable: true },
+    { id: 'text', label: '文字框', label_key: 'pages.text', group: 'keyboard', toggleable: true },
+    { id: 'custom_keyboard', label: '自訂鍵盤', label_key: 'pages.custom_keyboard', group: 'keyboard', toggleable: true },
+    { id: 'shortcuts', label: '快捷/F鍵', label_key: 'pages.shortcuts', group: 'keyboard', toggleable: true },
+    { id: 'tablet', label: '平板鍵盤', label_key: 'pages.tablet', group: 'keyboard', toggleable: true },
+    { id: 'touchpad', label: '觸控滑鼠', label_key: 'pages.touchpad', group: 'mouse', toggleable: true },
+    { id: 'media', label: '追劇遙控', label_key: 'pages.media', group: 'applications', toggleable: true },
+    { id: 'presentation', label: '簡報遙控', label_key: 'pages.presentation', group: 'applications', toggleable: true },
+    { id: 'wifi', label: 'Wi-Fi 設定', label_key: 'pages.wifi', group: 'system', toggleable: true },
+    { id: 'panel_settings', label: 'Panel 開關', label_key: 'pages.panel_settings', group: 'system', toggleable: false },
+  ],
+};
 
 function ensureKeyboardWs() {
   if (keyboardWs && keyboardWs.readyState === WebSocket.OPEN) return;
@@ -181,10 +190,15 @@ function visiblePages() {
 function renderTabs() {
   tabBar.textContent = '';
   const groupedPages = new Map();
+  const orderedGroups = [...pageGroups].sort((a, b) => (a.order || 0) - (b.order || 0));
+  orderedGroups.forEach(group => groupedPages.set(group.id, []));
   visiblePages().forEach(page => {
-    const group = page.group || '其他';
-    if (!groupedPages.has(group)) groupedPages.set(group, []);
-    groupedPages.get(group).push(page);
+    const groupId = page.group || 'other';
+    if (!groupedPages.has(groupId)) groupedPages.set(groupId, []);
+    groupedPages.get(groupId).push(page);
+  });
+  groupedPages.forEach((groupPages, groupId) => {
+    if (!groupPages.length) groupedPages.delete(groupId);
   });
 
   if (!activeGroup || !groupedPages.has(activeGroup)) {
@@ -193,12 +207,13 @@ function renderTabs() {
 
   const groupRow = document.createElement('div');
   groupRow.className = 'panel-group-row';
-  groupedPages.forEach((groupPages, groupName) => {
+  groupedPages.forEach((groupPages, groupId) => {
     const groupButton = document.createElement('button');
-    groupButton.className = `panel-group-tab${groupName === activeGroup ? ' active' : ''}`;
+    groupButton.className = `panel-group-tab${groupId === activeGroup ? ' active' : ''}`;
     groupButton.type = 'button';
-    groupButton.dataset.group = groupName;
-    groupButton.textContent = groupName;
+    groupButton.dataset.group = groupId;
+    const group = pageGroups.find(item => item.id === groupId);
+    groupButton.textContent = group?.label || '其他';
     groupRow.appendChild(groupButton);
   });
   tabBar.appendChild(groupRow);
@@ -270,7 +285,7 @@ tabBar.addEventListener('click', event => {
   if (groupButton) {
     activeGroup = groupButton.dataset.group;
     const firstPage = visiblePages().find(page =>
-      (page.group || '其他') === activeGroup
+        (page.group || 'other') === activeGroup
     );
     if (firstPage) {
       loadPage(firstPage.id);
@@ -516,10 +531,13 @@ async function initializeApp() {
   try {
     const response = await fetch('/pages-config');
     if (!response.ok) throw new Error(`pages-config request failed: ${response.status}`);
-    pages = await response.json();
+    const config = await response.json();
+    pages = config.pages || [];
+    pageGroups = config.groups || [];
   } catch (error) {
     console.error('Unable to load pages config, using fallback', error);
-    pages = fallbackPages;
+    pages = fallbackPageConfig.pages;
+    pageGroups = fallbackPageConfig.groups;
   }
   loadPanelVisibility();
   renderTabs();

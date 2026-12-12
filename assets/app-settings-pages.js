@@ -7,15 +7,21 @@ function initializePanelSettings() {
   function renderPanelSettings() {
     list.textContent = '';
     const groupedPages = new Map();
+    [...pageGroups].sort((a, b) => (a.order || 0) - (b.order || 0))
+      .forEach(group => groupedPages.set(group.id, []));
     configurablePages.forEach(page => {
-      const group = page.group || '其他';
+      const group = page.group || 'other';
       if (!groupedPages.has(group)) groupedPages.set(group, []);
       groupedPages.get(group).push(page);
     });
-    groupedPages.forEach((groupPages, groupName) => {
+    groupedPages.forEach((groupPages, groupId) => {
+      if (!groupPages.length) groupedPages.delete(groupId);
+    });
+    groupedPages.forEach((groupPages, groupId) => {
       const heading = document.createElement('h3');
       heading.className = 'panel-setting-group';
-      heading.textContent = groupName;
+      const group = pageGroups.find(item => item.id === groupId);
+      heading.textContent = group?.label || '其他';
       list.appendChild(heading);
       groupPages.forEach(page => {
       const item = document.createElement('label');
