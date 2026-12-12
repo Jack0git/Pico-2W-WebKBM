@@ -33,7 +33,7 @@ function initializeCustomKeyboard() {
   let mode = 'operate';
   const downloadButton = editor.querySelector('#download-custom-keyboard');
   downloadButton.hidden = false;
-  setStatus('USB mode：下載設定後，請自行放入 Pico 2 W 的 CIRCUITPY 磁碟。');
+  setStatus('USB mode：下載設定後，請自行放入 Pico W／Pico 2 W 的 CIRCUITPY 磁碟。');
 
   function setStatus(message) {
     status.textContent = message;
@@ -246,7 +246,7 @@ function initializeCustomKeyboard() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-      setStatus('已下載 custom_keyboard.json。請自行放入 Pico 2 W 的 CIRCUITPY 磁碟。');
+      setStatus('已下載 custom_keyboard.json。請自行放入 Pico W／Pico 2 W 的 CIRCUITPY 磁碟。');
     } catch (error) {
       setStatus(`無法下載：${error.message}`);
     }

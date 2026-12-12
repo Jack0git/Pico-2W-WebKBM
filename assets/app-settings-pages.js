@@ -53,7 +53,7 @@ function initializeWifiSettings() {
   const status = pageContent.querySelector('#wifi-status');
   const saveButton = form.querySelector('button[type="submit"]');
   saveButton.textContent = '下載設定檔';
-  status.textContent = '下載後請自行放入 Pico 2 W 的 CIRCUITPY 磁碟。';
+  status.textContent = '下載後請自行放入 Pico W／Pico 2 W 的 CIRCUITPY 磁碟。';
 
   fetch('/wifi-config')
     .then(response => {
@@ -89,6 +89,6 @@ function initializeWifiSettings() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
     passwordInput.value = '';
-    status.textContent = '已下載 wifi_config.txt。請自行放入 Pico 2 W 的 CIRCUITPY 磁碟。';
+    status.textContent = '已下載 wifi_config.txt。請自行放入 Pico W／Pico 2 W 的 CIRCUITPY 磁碟。';
   });
 }

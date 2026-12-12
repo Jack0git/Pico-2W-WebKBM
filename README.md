@@ -1,6 +1,9 @@
-# PICO2W KVM
+# Pico W／Pico 2 W Web KBM
 
 以 CircuitPython 開發的網頁遙控器。Pico W／Pico 2 W 建立 Wi-Fi 熱點，提供瀏覽器介面，透過 USB HID 向電腦送出鍵盤、滑鼠和媒體控制指令。
+
+> [!WARNING]
+> 使用此裝置時，Pico W／Pico 2 W 的 Wi-Fi 會用於建立控制熱點，因此會少掉一個可直接透過 Wi-Fi 上網的功能。請先確認您另有可用的網路連線，再進行操作。
 
 ## 主要功能
 
@@ -86,7 +89,7 @@ assets/style.css              共用版面與 RWD 樣式
 
 <div style="color: red; font-weight: bold; font-size: 1.15em;">
 
-⚠️ 目前技術尚未成熟，若主機的 BIOS/UEFI 開機選擇或 USB 開機設定會辨識 USB 儲存／開機碟，插上 Pico 2 W 後可能在 POST 或開機階段卡住。這不是程式已停止執行的保證，但可能會干擾開機流程。
+⚠️ 目前技術尚未成熟，若主機的 BIOS/UEFI 開機選擇或 USB 開機設定會辨識 USB 儲存／開機碟，插上 Pico W／Pico 2 W 後可能在 POST 或開機階段卡住。這不是程式已停止執行的保證，但可能會干擾開機流程。
 
 請小心不要插到會辨識 USB 開機碟的插孔。
 
