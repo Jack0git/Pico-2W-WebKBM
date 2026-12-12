@@ -6,6 +6,7 @@ let activeGroup = null;
 let panelVisibility = {};
 let customKeyboardDraft = null;
 let customKeyActions = null;
+let customKeyCategories = null;
 let mouseWs = null;
 let mouseWsConnecting = false;
 let keyboardWs = null;

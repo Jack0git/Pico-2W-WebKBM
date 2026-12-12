@@ -1,6 +1,6 @@
 from adafruit_httpserver import FileResponse, POST, Request, Response, Server, GET, Websocket
 
-from kvm.keymaps import KEY_ACTIONS
+from kvm.keymaps import HID_ACTION_CATALOG, HID_ACTION_CATEGORIES
 from kvm.pages_config import PAGES, PANEL_GROUPS
 
 
@@ -76,7 +76,11 @@ def register_routes(server, hid, ap_ssid, flash_activity, ws_handler=None):
 
     @server.route("/keyboard-actions")
     def keyboard_actions(request: Request):
-        return Response(request, "\n".join(KEY_ACTIONS), content_type="text/plain")
+        import json
+        return Response(request, json.dumps({
+            "categories": HID_ACTION_CATEGORIES,
+            "actions": HID_ACTION_CATALOG,
+        }), content_type="application/json")
 
     @server.route("/press", POST)
     def key_press(request: Request):
