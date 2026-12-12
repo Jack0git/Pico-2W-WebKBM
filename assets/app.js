@@ -317,61 +317,41 @@ function initializePage(pageId) {
   if (pageId === 'panel_settings') initializePanelSettings();
 }
 
-const PIN_CODE = '1234';
-let currentPin = '';
+const lockScreen = document.getElementById('lock-screen');
+const unlockSlider = document.getElementById('unlock-slider');
 
-function updatePinUI() {
-  const pinDisplay = document.getElementById('pin-display');
-  pinDisplay.textContent = '*'.repeat(currentPin.length).padEnd(4, '-');
+function resetUnlockSlider() {
+  unlockSlider.value = '0';
+  unlockSlider.dataset.unlocking = 'false';
 }
 
-function verifyPin() {
-  const lockScreen = document.getElementById('lock-screen');
-  if (currentPin === PIN_CODE) {
-    lockScreen.style.display = 'none';
-    currentPin = '';
-    updatePinUI();
-  } else {
-    const pinDisplay = document.getElementById('pin-display');
-    pinDisplay.style.color = '#f38ba8';
-    setTimeout(() => {
-      pinDisplay.style.color = '#89b4fa';
-      currentPin = '';
-      updatePinUI();
-    }, 400);
+function unlockLockScreen() {
+  if (unlockSlider.dataset.unlocking === 'true') return;
+  unlockSlider.dataset.unlocking = 'true';
+  unlockSlider.value = '100';
+  setTimeout(() => {
+    lockScreen.hidden = true;
+    resetUnlockSlider();
+  }, 180);
+}
+
+unlockSlider.addEventListener('input', () => {
+  if (Number(unlockSlider.value) >= 92) unlockLockScreen();
+});
+
+unlockSlider.addEventListener('pointerup', () => {
+  if (!lockScreen.hidden && unlockSlider.dataset.unlocking !== 'true' && Number(unlockSlider.value) < 92) {
+    unlockSlider.value = '0';
   }
-}
+});
 
-function handlePinInput(value) {
-  if (value === 'CLR') {
-    currentPin = '';
-  } else if (value === 'OK') {
-    verifyPin();
-    return;
-  } else if (currentPin.length < 4) {
-    currentPin += value;
-    if (currentPin.length === 4) {
-      updatePinUI();
-      setTimeout(verifyPin, 120);
-      return;
-    }
-  }
-  updatePinUI();
-}
-
-const pinPad = document.getElementById('pin-pad');
-['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'OK'].forEach(label => {
-  const button = document.createElement('button');
-  button.className = 'pin-btn';
-  button.textContent = label === 'CLR' ? '清除' : (label === 'OK' ? '確認' : label);
-  button.addEventListener('click', () => handlePinInput(label));
-  pinPad.appendChild(button);
+unlockSlider.addEventListener('keyup', event => {
+  if (event.key === 'Enter' || event.key === ' ') unlockLockScreen();
 });
 
 document.getElementById('lock-btn').addEventListener('click', () => {
-  currentPin = '';
-  updatePinUI();
-  document.getElementById('lock-screen').style.display = 'flex';
+  resetUnlockSlider();
+  lockScreen.hidden = false;
 });
 
 const fullscreenLockButton = document.getElementById('fullscreen-lock-btn');

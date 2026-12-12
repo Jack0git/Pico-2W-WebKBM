@@ -16,9 +16,13 @@
 </head>
 <body>
   <div id="lock-screen">
-    <div style="font-size: 18px; font-weight: bold;">輸入解鎖 PIN 碼</div>
-    <div class="pin-dots" id="pin-display">----</div>
-    <div class="pin-grid" id="pin-pad"></div>
+    <div class="lock-title">防誤觸鎖定</div>
+    <label class="unlock-slider" for="unlock-slider">
+      <span class="unlock-slider-track">
+        <span class="unlock-slider-text">向右滑動解鎖</span>
+        <input id="unlock-slider" type="range" min="0" max="100" value="0" aria-label="向右滑動解鎖">
+      </span>
+    </label>
   </div>
   <div class="topbar">
     <div class="brand">
